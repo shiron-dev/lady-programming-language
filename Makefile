@@ -13,10 +13,12 @@ OBJDIR   = $(EXEDIR)/obj
 SOURCES  = $(wildcard $(SRCDIR)/*.cpp)
 OBJECTS  = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.cpp=.o)))
 
-$(warning OBJECTS = $(OBJDIR))
+ifeq ($(OS),Windows_NT)
+  EXEEXT = .exe
+endif
 
 $(NAME):directories $(OBJECTS)
-	$(CXX) -I$(INCLUDE) -o $@.exe $(OBJECTS)
+	$(CXX) -I$(INCLUDE) -o $@$(EXEEXT) $(OBJECTS)
 
 $(OBJDIR)/%.o:$(SRCDIR)/%.cpp
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE) -o $@ -c $<
@@ -27,7 +29,7 @@ directories:
 
 #make run
 run: $(NAME)
-	./$(NAME).exe
+	./$(NAME)$(EXEEXT)
 
 #make clean
 .PHONY: clean

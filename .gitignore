@@ -1,3 +1,8 @@
+# Files without extensions
+*
+!*/
+!*.*
+
 # Prerequisites
 *.d
 
@@ -33,3 +38,7 @@
 
 bin/
 *.log
+
+!.github/**
+!LICENSE
+!Makefile

@@ -1,0 +1,15 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  CI:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v1
+      - uses: actions/setup-python@v1
+      - name: cpplint
+        run: |
+          pip install cpplint
+          cpplint --filter=-legal,-build/c++11 --exclude=src/lib --recursive src/
+      - name: build
+        run: |
+          make
