@@ -9,7 +9,6 @@ jobs:
       - name: cpplint
         run: |
           pip install cpplint
-          cpplint --filter=-legal,-build/c++11 --exclude=src/lib --recursive src/
       - name: build
         run: |
           make
