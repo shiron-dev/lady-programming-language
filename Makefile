@@ -19,7 +19,7 @@ ifeq ($(OS),Windows_NT)
 endif
 
 $(EXENAME):directories $(OBJECTS)
-	cpplint --filter=-legal,-build/c++11 --exclude=include --recursive src/
+	cpplint --filter=-legal,-build/c++11,-build/include_subdir --exclude=include --recursive src/
 	$(CXX) -I$(INCLUDE) -o $@$(EXEEXT) $(OBJECTS)
 
 $(OBJDIR)/%.o:$(SRCDIR)/%.cpp
