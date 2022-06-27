@@ -11,8 +11,10 @@ INCLUDE  = ./include
 EXEDIR   = ./bin
 OBJDIR   = $(EXEDIR)/obj
 
-SOURCES  = $(wildcard $(SRCDIR)/*.cpp)
-OBJECTS  = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.cpp=.o)))
+SRCDIRS  = $(shell find $(SRCDIR) -type d)
+SOURCES  = $(foreach dir, $(SRCDIRS), $(wildcard $(dir)/*.cpp))
+OBJDIRS  = $(SOURCES:$(SRCDIR)/%=%)
+OBJECTS  = $(addprefix $(OBJDIR)/, $(OBJDIRS:.cpp=.o))
 
 ifeq ($(OS),Windows_NT)
   EXEEXT = .exe
@@ -23,11 +25,13 @@ $(EXENAME):directories $(OBJECTS)
 	$(CXX) -I$(INCLUDE) -o $@$(EXEEXT) $(OBJECTS)
 
 $(OBJDIR)/%.o:$(SRCDIR)/%.cpp
+	-@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE) -o $@ -c $<
 
 directories:
-	-@mkdir $(EXEDIR)
-	-@mkdir $(OBJDIR)
+	-@mkdir -p $(EXEDIR)
+	-@mkdir -p $(OBJDIRS)
+
 
 #make run
 run: $(EXENAME)
