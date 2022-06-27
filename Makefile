@@ -1,4 +1,5 @@
 NAME	=	lady-programming-language
+EXENAME = laby
 SRCS	=	Shapes.cpp main.cpp
 LANG	=	ja_JP.utf8
 
@@ -17,7 +18,7 @@ ifeq ($(OS),Windows_NT)
   EXEEXT = .exe
 endif
 
-$(NAME):directories $(OBJECTS)
+$(EXENAME):directories $(OBJECTS)
 	cpplint --filter=-legal,-build/c++11 --exclude=include --recursive src/
 	$(CXX) -I$(INCLUDE) -o $@$(EXEEXT) $(OBJECTS)
 
@@ -29,8 +30,8 @@ directories:
 	-@mkdir $(OBJDIR)
 
 #make run
-run: $(NAME)
-	./$(NAME)$(EXEEXT)
+run: $(EXENAME)
+	./$(EXENAME)$(EXEEXT)
 
 #make clean
 .PHONY: clean
