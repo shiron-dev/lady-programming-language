@@ -26,7 +26,7 @@ class Node {
   std::vector<Node*> children;
   node_type type;
   std::string token;
-  Node();
+  Node(node_type type = TRANSLATION_UNIT, std::string token = "");
   ~Node();
 };
 

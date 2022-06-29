@@ -1,6 +1,6 @@
 #include "parser_obj.h"
 
-Node::Node() : type(TRANSLATION_UNIT) {}
+Node::Node(node_type type, std::string token) : type(type), token(token) {}
 
 Node::~Node() {
   while (!children.empty()) {
