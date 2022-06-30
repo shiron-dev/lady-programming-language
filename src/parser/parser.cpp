@@ -2,7 +2,11 @@
 
 #include <iostream>
 
-Node* get_parse_node(std::string code_str) {
+namespace Parser {
+Parser::Parser(std::string code_str) : tokenizer(Tokenizer(code_str)) {}
+
+Node* Parser::get_parse_node() {
   Node* root_node = new Node();
+
   return root_node;
 }

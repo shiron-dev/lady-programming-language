@@ -4,8 +4,18 @@
 #include <string>
 #include <vector>
 
+#include "../tokenizer/tokenizer.h"
 #include "parser_obj.h"
 
-Node* get_parse_node(std::string code_str);
+namespace Parser {
+class Parser {
+ private:
+  Tokenizer tokenizer;
+
+ public:
+  explicit Parser(std::string code_str);
+  Node* get_parse_node();
+};
+}  // namespace Parser
 
 #endif  // SRC_PARSER_PARSER_H_

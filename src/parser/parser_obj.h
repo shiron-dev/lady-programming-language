@@ -4,7 +4,8 @@
 #include <string>
 #include <vector>
 
-enum node_type {
+namespace Parser {
+enum NodeType {
   TRANSLATION_UNIT,
   CONSTANT_EXPRESSION,
   LOGICAL_OR_EXPRESSION,
@@ -20,16 +21,19 @@ enum node_type {
   NUMBER_LITERAL,
   CONSTANT,
 };
+enum TokenType { ADD_OP_TOKEN, SUB_OP_TOKEN, MUL_OP_TOKEN, DIV_OP_TOKEN };
 
 class Node {
  public:
   std::vector<Node*> children;
-  node_type type;
+  NodeType type;
   std::string token;
-  Node(node_type type = TRANSLATION_UNIT, std::string token = "");
+  bool is_lr = false;  // 左辺右辺を持つかどうか
+  explicit Node(NodeType type = TRANSLATION_UNIT, std::string token = "");
   ~Node();
 };
 
-std::string node_type_to_str(node_type type);
+std::string node_type_to_str(NodeType type);
+}  // namespace Parser
 
 #endif  // SRC_PARSER_PARSER_OBJ_H_

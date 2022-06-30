@@ -1,8 +1,9 @@
 #include "parser_obj.h"
 
-Node::Node(node_type type, std::string token) : type(type), token(token) {}
+Parser::Node::Node(NodeType type, std::string token)
+    : type(type), token(token) {}
 
-Node::~Node() {
+Parser::Node::~Node() {
   while (!children.empty()) {
     const Node* node = children.back();
     children.pop_back();
@@ -10,7 +11,7 @@ Node::~Node() {
   }
 }
 
-std::string node_type_to_str(node_type type) {
+std::string Parser::node_type_to_str(NodeType type) {
   switch (type) {
     case TRANSLATION_UNIT:
       return "translation-unit";
