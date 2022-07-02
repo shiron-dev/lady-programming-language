@@ -4,7 +4,9 @@ SRCS	=	Shapes.cpp main.cpp
 LANG	=	ja_JP.utf8
 
 CXX     = g++
-CXXFLAGS = -std=c++17 -Wall -Werror
+CXXFLAGS_DEBUG = -Wall -Werror -g -O0
+CXXFLAGS_RELEASE =
+CXXFLAGS = -std=c++17 $(CXXFLAGS_DEBUG)
 
 SRCDIR   = ./src
 INCLUDE  = ./include
@@ -18,6 +20,10 @@ OBJECTS  = $(addprefix $(OBJDIR)/, $(OBJDIRS:.cpp=.o))
 
 ifeq ($(OS),Windows_NT)
   EXEEXT = .exe
+else
+	ifeq ($(OS),)
+  	EXEEXT = .out
+	endif
 endif
 
 $(EXENAME):directories $(OBJECTS)
@@ -28,14 +34,18 @@ $(OBJDIR)/%.o:$(SRCDIR)/%.cpp
 	-@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE) -o $@ -c $<
 
+
+.PHONY: directories
 directories:
 	-@mkdir -p $(EXEDIR)
 	-@mkdir -p $(OBJDIRS)
 
 
 #make run
+.PHONY: run
 run: $(EXENAME)
 	./$(EXENAME)$(EXEEXT)
+
 
 #make clean
 .PHONY: clean
