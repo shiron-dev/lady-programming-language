@@ -4,7 +4,7 @@ SRCS	=	Shapes.cpp main.cpp
 LANG	=	ja_JP.utf8
 
 CXX     = g++
-CXXFLAGS = -std=c++17
+CXXFLAGS = -std=c++17 -Wall -Werror
 
 SRCDIR   = ./src
 INCLUDE  = ./include
@@ -22,7 +22,7 @@ endif
 
 $(EXENAME):directories $(OBJECTS)
 	cpplint --filter=-legal,-build/c++11,-build/include_subdir --exclude=include --recursive src/
-	$(CXX) -I$(INCLUDE) -o $@$(EXEEXT) $(OBJECTS)
+	$(CXX) $(CXXFLAGS) -I$(INCLUDE) -o $@$(EXEEXT) $(OBJECTS)
 
 $(OBJDIR)/%.o:$(SRCDIR)/%.cpp
 	-@mkdir -p $(dir $@)
@@ -40,4 +40,4 @@ run: $(EXENAME)
 #make clean
 .PHONY: clean
 clean: 
-	-@rm $(EXEDIR)/* 
+	-@rm -r $(EXEDIR)/* 
