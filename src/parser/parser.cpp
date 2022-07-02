@@ -10,3 +10,4 @@ Node* Parser::get_parse_node() {
 
   return root_node;
 }
+}  // namespace Parser

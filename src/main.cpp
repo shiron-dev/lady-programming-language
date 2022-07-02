@@ -26,7 +26,7 @@ void print_node(Parser::Node *start_node) {
 
     if (!c_node->children.empty() && c_node == parent_nodes.top()) {
       // 子を持っている親ノード
-      for (int i = 0; i < c_node->children.size(); i++) {
+      for (size_t i = 0; i < c_node->children.size(); i++) {
         parent_nodes.push(c_node->children[i]);
       }
       c_node = parent_nodes.top();

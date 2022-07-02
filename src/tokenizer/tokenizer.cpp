@@ -11,9 +11,9 @@ bool Tokenizer::consume(std::string op) {
     return false;
   }
   const std::string top_token = token_vector.back();
-  int op_p = 0;
-  int skip_length = 0;
-  for (int i = 0; i < op.length() + skip_length; i++) {
+  size_t op_p = 0;
+  size_t skip_length = 0;
+  for (size_t i = 0; i < op.length() + skip_length; i++) {
     if (top_token[i] == ' ') {
       skip_length++;
       continue;
