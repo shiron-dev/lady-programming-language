@@ -21,7 +21,6 @@ enum NodeType {
   NUMBER_LITERAL,
   CONSTANT,
 };
-enum TokenType { ADD_OP_TOKEN, SUB_OP_TOKEN, MUL_OP_TOKEN, DIV_OP_TOKEN };
 
 class Node {
  public:

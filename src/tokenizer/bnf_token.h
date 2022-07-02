@@ -1,0 +1,11 @@
+#ifndef SRC_TOKENIZER_BNF_TOKEN_H_
+#define SRC_TOKENIZER_BNF_TOKEN_H_
+
+#include <string>
+
+namespace tokenizer {
+enum TokenType { ADD_OP_TOKEN, SUB_OP_TOKEN, MUL_OP_TOKEN, DIV_OP_TOKEN };
+std::string get_operator_from_type(TokenType op_type);
+}  // namespace tokenizer
+
+#endif  // SRC_TOKENIZER_BNF_TOKEN_H_
