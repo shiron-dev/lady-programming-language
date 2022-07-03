@@ -8,6 +8,9 @@
 #include "parser_obj.h"
 
 namespace Parser {
+
+void print_node(Node* start_node, int deep = 0);
+
 class Parser {
  private:
   Tokenizer::Tokenizer tokenizer;
