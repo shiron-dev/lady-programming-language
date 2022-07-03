@@ -1,6 +1,6 @@
 #include "bnf_token.h"
 
-namespace tokenizer {
+namespace Tokenizer {
 std::string get_operator_from_type(TokenType op_type) {
   switch (op_type) {
     case ADD_OP_TOKEN:
@@ -15,4 +15,4 @@ std::string get_operator_from_type(TokenType op_type) {
       return "";
   }
 }
-}  // namespace tokenizer
+}  // namespace Tokenizer

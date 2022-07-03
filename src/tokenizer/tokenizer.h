@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace tokenizer {
+namespace Tokenizer {
 class Tokenizer {
  private:
   std::string code_str;
@@ -14,6 +14,6 @@ class Tokenizer {
   explicit Tokenizer(std::string code_str = "");
   bool consume(std::string op);
 };
-}  // namespace tokenizer
+}  // namespace Tokenizer
 
 #endif  // SRC_TOKENIZER_TOKENIZER_H_

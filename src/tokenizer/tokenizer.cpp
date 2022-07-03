@@ -2,7 +2,7 @@
 
 #include <iostream>
 
-namespace tokenizer {
+namespace Tokenizer {
 Tokenizer::Tokenizer(std::string code_str) : code_str(code_str) {
   token_vector.push_back(code_str);
 }
@@ -34,4 +34,4 @@ bool Tokenizer::consume(std::string op) {
   }
   return false;
 }
-}  // namespace tokenizer
+}  // namespace Tokenizer

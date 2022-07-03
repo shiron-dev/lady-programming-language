@@ -10,7 +10,7 @@
 namespace Parser {
 class Parser {
  private:
-  Tokenizer tokenizer;
+  Tokenizer::Tokenizer tokenizer;
 
  public:
   explicit Parser(std::string code_str);
