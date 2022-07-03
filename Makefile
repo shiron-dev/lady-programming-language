@@ -1,5 +1,5 @@
 NAME	=	lady-programming-language
-EXENAME = laby
+EXENAME = lady
 SRCS	=	Shapes.cpp main.cpp
 LANG	=	ja_JP.utf8
 
