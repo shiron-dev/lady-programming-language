@@ -1,18 +1,30 @@
 #ifndef SRC_TOKENIZER_TOKENIZER_H_
 #define SRC_TOKENIZER_TOKENIZER_H_
 
+#include <stack>
 #include <string>
 #include <vector>
 
+#include "bnf_token.h"
+
 namespace Tokenizer {
+struct TokenObj {
+  TokenType type;
+  std::string op;
+};
+
 class Tokenizer {
  private:
   std::string code_str;
-  std::vector<std::string> token_vector;
+  std::vector<TokenObj> token_vector;
+  size_t current_token_it = 0;
+  void split_code_by_token_type(TokenType t_type);
 
  public:
   explicit Tokenizer(std::string code_str = "");
-  bool consume(std::string op);
+  void split_token();
+  bool consume(TokenType type);
+  TokenObj get_last_token();
 };
 }  // namespace Tokenizer
 

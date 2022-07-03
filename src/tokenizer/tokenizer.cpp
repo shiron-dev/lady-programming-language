@@ -4,34 +4,58 @@
 
 namespace Tokenizer {
 Tokenizer::Tokenizer(std::string code_str) : code_str(code_str) {
-  token_vector.push_back(code_str);
+  split_token();
 }
 
-bool Tokenizer::consume(std::string op) {
-  if (token_vector.size() == 0) {
-    return false;
-  }
-  const std::string top_token = token_vector.back();
-  size_t op_p = 0;
-  size_t skip_length = 0;
-  for (size_t i = 0; i < op.length() + skip_length; i++) {
-    if (top_token[i] == ' ') {
-      skip_length++;
-      continue;
-    }
-    if (top_token[i] == op[op_p]) {
-      op_p++;
-      if (op_p == op.length()) {
+void Tokenizer::split_code_by_token_type(TokenType t_type) {
+  std::string op = get_operator_from_type(t_type);
+  std::vector<TokenObj> t_vector = token_vector;
+  token_vector.clear();
+  for (TokenObj token : t_vector) {
+    std::string str = token.op;
+    while (true) {
+      size_t it = str.find_first_of(op);
+      if (it == std::string::npos) {
         break;
       }
+      token_vector.push_back(TokenObj{token.type, str.substr(0, it)});
+      token_vector.push_back(TokenObj{t_type, str.substr(it, 1)});
+      str = str.substr(it + 1);
+    }
+    if (str != "") {
+      token_vector.push_back(TokenObj{token.type, str});
     }
   }
-  if (op_p == op.length()) {
-    token_vector.pop_back();
-    token_vector.push_back(top_token.substr(skip_length, op.length() + 1));
-    token_vector.push_back(top_token.substr(skip_length + op.length() + 1));
-    return true;
+}
+
+void Tokenizer::split_token() {
+  token_vector.push_back(TokenObj{ANY_TOKEN, code_str});
+  const TokenType split_token_array[] = {
+      ADD_OP_TOKEN,        SUB_OP_TOKEN,        MUL_OP_TOKEN, DIV_OP_TOKEN,
+      BRACKETS_L_OP_TOKEN, BRACKETS_R_OP_TOKEN, SPACE_TOKEN,  NEW_LINE_TOKEN};
+  for (TokenType t_type : split_token_array) {
+    split_code_by_token_type(t_type);
   }
+}
+
+bool Tokenizer::consume(TokenType type) {
+  if (token_vector.size() == 0 || current_token_it >= token_vector.size()) {
+    return false;
+  }
+  if (get_operator_from_type(type) != "" || type == ANY_TOKEN) {
+    if (token_vector[current_token_it].type == type) {
+      current_token_it++;
+      return true;
+    } else {
+      return false;
+    }
+  }
+  std::cout << "CONSUME ERROR" << std::endl;
   return false;
 }
+
+TokenObj Tokenizer::get_last_token() {
+  return token_vector[current_token_it - 1];
+}
+
 }  // namespace Tokenizer

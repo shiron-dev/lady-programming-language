@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include "../tokenizer/tokenizer.h"
+
 namespace Parser {
 enum NodeType {
   TRANSLATION_UNIT,
@@ -26,13 +28,13 @@ class Node {
  public:
   std::vector<Node*> children;
   NodeType type;
-  std::string token;
+  Tokenizer::TokenObj token;
   bool is_lr = false;  // 左辺右辺を持つかどうか
-  explicit Node(NodeType type = TRANSLATION_UNIT, std::string token = "");
+  explicit Node(NodeType type = TRANSLATION_UNIT);
   ~Node();
 };
 
-std::string node_type_to_str(NodeType type);
+std::string get_str_from_node_type(NodeType type);
 }  // namespace Parser
 
 #endif  // SRC_PARSER_PARSER_OBJ_H_

@@ -1,6 +1,7 @@
 #ifndef SRC_PARSER_PARSER_H_
 #define SRC_PARSER_PARSER_H_
 
+#include <stack>
 #include <string>
 #include <vector>
 
@@ -9,14 +10,18 @@
 
 namespace Parser {
 
-void print_node(Node* start_node, int deep = 0);
+void print_node(Node* parent_node, int deep = 0);
 
 class Parser {
  private:
   Tokenizer::Tokenizer tokenizer;
+  Node* create_node_by_lr(NodeType type, Node* left, Node* right);
+  Node* expr();
+  Node* mul();
+  Node* primary();
 
  public:
-  explicit Parser(std::string code_str);
+  explicit Parser(Tokenizer::Tokenizer tokenizer);
   Node* get_parse_node();
 };
 }  // namespace Parser
