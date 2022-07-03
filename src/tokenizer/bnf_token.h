@@ -4,7 +4,17 @@
 #include <string>
 
 namespace Tokenizer {
-enum TokenType { ADD_OP_TOKEN, SUB_OP_TOKEN, MUL_OP_TOKEN, DIV_OP_TOKEN };
+enum TokenType {
+  ADD_OP_TOKEN,
+  SUB_OP_TOKEN,
+  MUL_OP_TOKEN,
+  DIV_OP_TOKEN,
+  BRACKETS_L_OP_TOKEN,
+  BRACKETS_R_OP_TOKEN,
+  SPACE_TOKEN,
+  NEW_LINE_TOKEN,
+  ANY_TOKEN
+};
 std::string get_operator_from_type(TokenType op_type);
 }  // namespace Tokenizer
 
