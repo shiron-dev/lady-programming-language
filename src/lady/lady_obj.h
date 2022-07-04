@@ -1,0 +1,31 @@
+#ifndef SRC_LADY_LADY_OBJ_H_
+#define SRC_LADY_LADY_OBJ_H_
+
+#include <string>
+#include <vector>
+
+namespace Lady {
+enum LadyValueType { LADY_NUM, LADY_STRING, LADY_ANY_TYPE };
+class LadyValue {
+ public:
+  std::byte* data;
+  size_t data_length;
+  std::string type = "any";
+
+ public:
+  explicit LadyValue(LadyValueType type = LADY_ANY_TYPE);
+  ~LadyValue();
+  int get_num();
+  void set_num(int num);
+};
+struct LadyObject {
+  std::string type;
+  std::string name;
+  LadyValue value;
+  LadyObject* parents = nullptr;
+  std::vector<LadyObject*> children;
+  ~LadyObject();
+};
+}  // namespace Lady
+
+#endif  // SRC_LADY_LADY_OBJ_H_
