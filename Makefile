@@ -26,14 +26,16 @@ else
 	endif
 endif
 
-$(EXENAME):directories $(OBJECTS)
-	cpplint --filter=-legal,-build/c++11,-build/include_subdir --exclude=include --recursive src/
+$(EXENAME):directories $(OBJECTS) lint
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE) -o $@$(EXEEXT) $(OBJECTS)
 
 $(OBJDIR)/%.o:$(SRCDIR)/%.cpp
 	-@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE) -o $@ -c $<
 
+.PHONY: lint
+lint:
+	cpplint --filter=-legal,-build/c++11,-build/include_subdir --exclude=include --recursive src/
 
 .PHONY: directories
 directories:
