@@ -26,7 +26,7 @@ else
 	endif
 endif
 
-$(EXENAME): $(OBJECTS) lint
+$(EXENAME): $(OBJECTS)
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE) -o $@$(EXEEXT) $(OBJECTS)
 
 $(OBJDIR)/%.o:$(SRCDIR)/%.cpp
@@ -42,6 +42,11 @@ directories:
 	-@mkdir -p $(EXEDIR)
 	-@mkdir -p $(OBJDIRS)
 
+
+#make debug
+.PHONY: debug
+debug: lint $(EXENAME)
+	./$(EXENAME)$(EXEEXT)
 
 #make run
 .PHONY: run
