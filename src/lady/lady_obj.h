@@ -7,10 +7,10 @@
 namespace Lady {
 enum LadyValueType { LADY_NUM, LADY_STRING, LADY_ANY_TYPE };
 class LadyValue {
- public:
+ private:
   std::byte* data;
-  size_t data_length;
-  std::string type = "any";
+  size_t data_length = 0;
+  std::string type = "unknown";
 
  public:
   explicit LadyValue(LadyValueType type = LADY_ANY_TYPE);
