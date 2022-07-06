@@ -9,6 +9,6 @@ jobs:
       - name: cpplint
         run: |
           pip install cpplint
-      - name: build
+      - name: build&test
         run: |
-          make
+          make test

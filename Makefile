@@ -43,10 +43,9 @@ directories:
 	-@mkdir -p $(OBJDIRS)
 
 
-#make debug
-.PHONY: debug
-debug: lint $(EXENAME)
-	./$(EXENAME)$(EXEEXT)
+#make test
+.PHONY: test
+test: lint $(EXENAME)
 
 #make run
 .PHONY: run
