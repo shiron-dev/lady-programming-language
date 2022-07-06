@@ -21,7 +21,7 @@ LadyValue::LadyValue(const LadyValue &value)
 }
 LadyValue::~LadyValue() {
   if (!is_copy) {
-    // delete data;
+    delete data;
   }
 }
 double LadyValue::get_num() {
