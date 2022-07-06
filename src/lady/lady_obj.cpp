@@ -1,5 +1,7 @@
 #include "lady_obj.h"
 
+#include <cstring>
+
 namespace Lady {
 LadyValue::LadyValue(LadyValueType type) {
   switch (type) {
