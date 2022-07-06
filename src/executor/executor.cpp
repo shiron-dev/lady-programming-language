@@ -3,7 +3,7 @@
 namespace Executor {
 void Executor::run_ast(Parser::Node* ast_node) {
   LadyValue value = node_runner(ast_node);
-  printf("%d\n", value.get_num());
+  printf("%f\n", value.get_num());
 }
 LadyValue Executor::node_runner(Parser::Node* node) {
   Parser::NodeType type = node->type;

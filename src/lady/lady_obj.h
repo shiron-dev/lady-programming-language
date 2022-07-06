@@ -8,7 +8,7 @@ namespace Lady {
 enum LadyValueType { LADY_NUM, LADY_STRING, LADY_ANY_TYPE };
 class LadyValue {
  private:
-  std::byte data;
+  std::byte* data;
   size_t data_length = 0;
   std::string type = "unknown";
   bool is_copy = false;
@@ -17,8 +17,8 @@ class LadyValue {
   explicit LadyValue(LadyValueType type = LADY_ANY_TYPE);
   LadyValue(const LadyValue& value);
   ~LadyValue();
-  int get_num();
-  void set_num(int num);
+  double get_num();
+  void set_num(double num);
 };
 struct LadyObject {
   std::string type;
