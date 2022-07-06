@@ -3,7 +3,9 @@
 #include <cstring>
 
 namespace Lady {
-LadyValue::LadyValue(LadyValueType type) {
+LadyValue::LadyValue(LadyValueType type, bool is_constant, LadyValue *parent) {
+  this->parent = parent;
+  this->is_constant = is_constant;
   switch (type) {
     case LADY_NUM:
       this->type = "number";
@@ -23,6 +25,9 @@ LadyValue::~LadyValue() {
   if (!is_copy) {
     delete data;
   }
+  for (LadyValue *value : children) {
+    delete value;
+  }
 }
 double LadyValue::get_num() {
   if (type == "number" && data_length >= 1) {
@@ -39,6 +44,10 @@ double LadyValue::get_num() {
   }
 }
 void LadyValue::set_num(double num) {
+  if (is_locked) {
+    // TODO(s): エラー
+    return;
+  }
   if (type == "number") {
     if (data_length != 0) {
       delete data;
@@ -54,6 +63,10 @@ void LadyValue::set_num(double num) {
     data_length = sizeof data;
   } else {
     // TODO(s): エラー
+    return;
+  }
+  if (is_constant) {
+    is_locked = true;
   }
 }
 

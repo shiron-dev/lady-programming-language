@@ -11,10 +11,15 @@ class LadyValue {
   std::byte* data;
   size_t data_length = 0;
   std::string type = "unknown";
+  LadyValue* parent = nullptr;
+  std::vector<LadyValue*> children;
   bool is_copy = false;
+  bool is_constant = false;
+  bool is_locked = false;
 
  public:
-  explicit LadyValue(LadyValueType type = LADY_ANY_TYPE);
+  LadyValue(LadyValueType type = LADY_ANY_TYPE, bool is_constant = false,
+            LadyValue* parent = nullptr);
   LadyValue(const LadyValue& value);
   ~LadyValue();
   double get_num();
@@ -24,7 +29,7 @@ struct LadyObject {
   std::string type;
   std::string name;
   LadyValue value;
-  LadyObject* parents = nullptr;
+  LadyObject* parent = nullptr;
   std::vector<LadyObject*> children;
   ~LadyObject();
 };
