@@ -10,7 +10,8 @@ class LadyValue {
  private:
   std::byte* data;
   size_t data_length = 0;
-  std::string type = "unknown";
+  LadyValueType type = LADY_ANY_TYPE;
+  std::string type_ex = "";
   LadyValue* parent = nullptr;
   std::vector<LadyValue*> children;
   bool is_copy = false;
@@ -22,6 +23,8 @@ class LadyValue {
             LadyValue* parent = nullptr);
   LadyValue(const LadyValue& value);
   ~LadyValue();
+  LadyValueType get_type();
+  std::string get_ex_type();
   double get_num();
   void set_num(double num);
 };

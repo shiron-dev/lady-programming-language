@@ -6,16 +6,7 @@ namespace Lady {
 LadyValue::LadyValue(LadyValueType type, bool is_constant, LadyValue *parent) {
   this->parent = parent;
   this->is_constant = is_constant;
-  switch (type) {
-    case LADY_NUM:
-      this->type = "number";
-      break;
-    case LADY_STRING:
-      this->type = "string";
-      break;
-    default:
-      break;
-  }
+  this->type = type;
 }
 LadyValue::LadyValue(const LadyValue &value)
     : data(value.data), data_length(value.data_length), type(value.type) {
@@ -30,7 +21,7 @@ LadyValue::~LadyValue() {
   }
 }
 double LadyValue::get_num() {
-  if (type == "number" && data_length >= 1) {
+  if (type == LADY_NUM && data_length >= 1) {
     // TODO(s): 255以上、マイナスに対応
     union {
       double d;
@@ -48,7 +39,7 @@ void LadyValue::set_num(double num) {
     // TODO(s): エラー
     return;
   }
-  if (type == "number") {
+  if (type == LADY_NUM) {
     if (data_length != 0) {
       delete data;
       data_length = 0;
