@@ -3,8 +3,7 @@
 #include <cstring>
 
 namespace Lady {
-LadyValue::LadyValue(LadyValueType type, bool is_constant, LadyValue *parent) {
-  this->parent = parent;
+LadyValue::LadyValue(LadyValueType type, bool is_constant) {
   this->is_constant = is_constant;
   this->type = type;
 }
@@ -15,9 +14,6 @@ LadyValue::LadyValue(const LadyValue &value)
 LadyValue::~LadyValue() {
   if (!is_copy) {
     delete data;
-  }
-  for (LadyValue *value : children) {
-    delete value;
   }
 }
 double LadyValue::get_num() {
@@ -64,6 +60,9 @@ void LadyValue::set_num(double num) {
 LadyObject::~LadyObject() {
   if (value != nullptr) {
     delete value;
+  }
+  for (LadyObject *obj : children) {
+    delete obj;
   }
 }
 }  // namespace Lady
