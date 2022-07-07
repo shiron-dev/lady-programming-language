@@ -71,8 +71,8 @@ void LadyValue::set_num(double num) {
 }
 
 LadyObject::~LadyObject() {
-  for (LadyObject *obj : children) {
-    delete obj;
+  if (value != nullptr) {
+    delete value;
   }
 }
 }  // namespace Lady

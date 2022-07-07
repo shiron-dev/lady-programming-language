@@ -28,9 +28,9 @@ class LadyValue {
 struct LadyObject {
   std::string type;
   std::string name;
-  LadyValue value;
-  LadyObject* parent = nullptr;
-  std::vector<LadyObject*> children;
+  LadyValue* value = nullptr;
+  // LadyObject* parent = nullptr;
+  // std::vector<LadyObject*> children;
   ~LadyObject();
 };
 }  // namespace Lady
