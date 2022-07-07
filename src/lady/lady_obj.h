@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include "func.h"
+
 namespace Lady {
 enum LadyValueType { LADY_NUM, LADY_STRING, LADY_ANY_TYPE };
 class LadyValue {
@@ -35,6 +37,7 @@ class LadyObject {
   LadyObject* parent = nullptr;
   std::vector<LadyObject*> children;
   LadyValue* value = nullptr;
+  LadyFuncObject* func = nullptr;
 
  public:
   explicit LadyObject(LadyObjectType type);
@@ -42,6 +45,7 @@ class LadyObject {
   LadyObjectType get_type();
   LadyObject* get_parent();
   LadyValue* get_value();
+  LadyFuncObject* get_func();
 };
 }  // namespace Lady
 

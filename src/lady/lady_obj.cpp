@@ -64,6 +64,9 @@ LadyObject::LadyObject(LadyObjectType type) : type(type) {
     case LADY_VALUE:
       value = new LadyValue();
       break;
+    case LADY_FUNC:
+      func = new LadyFuncObject();
+      break;
     default:
       break;
   }
@@ -72,6 +75,9 @@ LadyObject::~LadyObject() {
   if (value != nullptr) {
     delete value;
   }
+  if (func != nullptr) {
+    delete func;
+  }
   for (LadyObject *obj : children) {
     delete obj;
   }
@@ -79,5 +85,6 @@ LadyObject::~LadyObject() {
 LadyObjectType LadyObject::get_type() { return type; }
 LadyObject *LadyObject::get_parent() { return parent; }
 LadyValue *LadyObject::get_value() { return value; }
+LadyFuncObject *LadyObject::get_func() { return func; }
 
 }  // namespace Lady
