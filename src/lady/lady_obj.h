@@ -21,18 +21,27 @@ class LadyValue {
                      bool is_constant = false);
   LadyValue(const LadyValue& value);
   ~LadyValue();
+  void set_type(LadyValueType type);
   LadyValueType get_type();
-  std::string get_ex_type();
   double get_num();
   void set_num(double num);
 };
-struct LadyObject {
-  std::string type;
+
+enum LadyObjectType { LADY_VALUE, LADY_LITERAL, LADY_FUNC };
+class LadyObject {
+ private:
+  LadyObjectType type;
   std::string name;
-  LadyValue* value = nullptr;
   LadyObject* parent = nullptr;
   std::vector<LadyObject*> children;
+  LadyValue* value = nullptr;
+
+ public:
+  explicit LadyObject(LadyObjectType type);
   ~LadyObject();
+  LadyObjectType get_type();
+  LadyObject* get_parent();
+  LadyValue* get_value();
 };
 }  // namespace Lady
 
