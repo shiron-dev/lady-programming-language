@@ -1,6 +1,5 @@
 NAME	=	lady-programming-language
 EXENAME = lady
-SRCS	=	Shapes.cpp main.cpp
 LANG	=	ja_JP.utf8
 
 CXX     = g++
