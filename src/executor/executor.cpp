@@ -1,9 +1,13 @@
 #include "executor.h"
 
+#include "../lady/builtin/builtin_func.h"
+
 namespace Executor {
 void Executor::run_ast(Parser::Node* ast_node) {
   LadyObject* obj = node_runner(ast_node);
-  printf("%f\n", obj->get_value()->get_num());
+  Lady::LadyFuncObject* print_func =
+      Lady::BuiltIn::get_lady_builtin_func(Lady::BuiltIn::PRINT);
+  print_func->run_func({{"", obj}});
 }
 LadyObject* Executor::node_runner(Parser::Node* node) {
   Parser::NodeType type = node->type;
