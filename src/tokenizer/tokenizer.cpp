@@ -5,6 +5,12 @@
 namespace Tokenizer {
 Tokenizer::Tokenizer(std::string code_str) : code_str(code_str) {
   split_token();
+  /*
+  for (TokenObj token : token_vector) {
+    std::cout << get_operator_from_type(token.type) << "_:::::::::_" << token.op
+              << std::endl;
+  }
+  */
 }
 
 void Tokenizer::split_code_by_token_type(TokenType t_type) {
@@ -31,8 +37,9 @@ void Tokenizer::split_code_by_token_type(TokenType t_type) {
 void Tokenizer::split_token() {
   token_vector.push_back(TokenObj{ANY_TOKEN, code_str});
   const TokenType split_token_array[] = {
-      ADD_OP_TOKEN,        SUB_OP_TOKEN,        MUL_OP_TOKEN, DIV_OP_TOKEN,
-      BRACKETS_L_OP_TOKEN, BRACKETS_R_OP_TOKEN, SPACE_TOKEN,  NEW_LINE_TOKEN};
+      ADD_OP_TOKEN,   SUB_OP_TOKEN,        MUL_OP_TOKEN,
+      DIV_OP_TOKEN,   BRACKETS_L_OP_TOKEN, BRACKETS_R_OP_TOKEN,
+      COMMA_OP_TOKEN, SPACE_TOKEN,         NEW_LINE_TOKEN};
   for (TokenType t_type : split_token_array) {
     split_code_by_token_type(t_type);
   }
@@ -43,6 +50,10 @@ bool Tokenizer::consume(TokenType type) {
     return false;
   }
   if (get_operator_from_type(type) != "" || type == ANY_TOKEN) {
+    while (token_vector[current_token_it].type == SPACE_TOKEN ||
+           token_vector[current_token_it].type == NEW_LINE_TOKEN) {
+      current_token_it++;
+    }
     if (token_vector[current_token_it].type == type) {
       current_token_it++;
       return true;
@@ -57,5 +68,10 @@ bool Tokenizer::consume(TokenType type) {
 TokenObj Tokenizer::get_last_token() {
   return token_vector[current_token_it - 1];
 }
+TokenObj Tokenizer::get_token_at_by_current(size_t it) {
+  return token_vector[current_token_it + it];
+}
+
+void Tokenizer::token_it_back() { current_token_it--; }
 
 }  // namespace Tokenizer

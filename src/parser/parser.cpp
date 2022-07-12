@@ -25,7 +25,7 @@ Parser::Parser(Tokenizer::Tokenizer tokenizer) : tokenizer(tokenizer) {}
 Node* Parser::get_parse_node() {
   Node* root_node = new Node();
   root_node->type = TRANSLATION_UNIT;
-  root_node->children.push_back(expr());
+  root_node->children.push_back(translationUnit());
 
   return root_node;
 }
@@ -41,6 +41,8 @@ Node* Parser::create_node_by_lr(NodeType type, Node* left, Node* right) {
 
   return node;
 }
+
+Node* Parser::translationUnit() { return directDeclarator(); }
 
 Node* Parser::expr() {
   Node* node = mul();
@@ -83,6 +85,7 @@ Node* Parser::primary() {
     if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
       std::cout << "NO BRACKETS ERROR" << std::endl;
     }
+    std::cout << "DEBUG:::PRIMARY" << std::endl;
     return node;
   }
   if (tokenizer.consume(Tokenizer::ANY_TOKEN)) {
@@ -93,6 +96,42 @@ Node* Parser::primary() {
   }
   std::cout << "NO ANY TOKEN" << std::endl;
   return nullptr;
+}
+Node* Parser::directDeclarator() {
+  if (tokenizer.consume(Tokenizer::ANY_TOKEN)) {
+    if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
+      Node* node = new Node();
+      node->token = tokenizer.get_token_at_by_current(-1);
+      node->type = DIRECT_DECLARATOR;
+      Node* param_node = paramTypeList();
+      // param_node->token = tokenizer.get_last_token();
+      node->children.push_back(param_node);
+      if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
+        std::cout << "NO BRACKETS ERROR AT DIRECT DECLARATOR" << std::endl;
+      }
+      return node;
+    } else {
+      tokenizer.token_it_back();
+    }
+  }
+  return expr();
+}
+Node* Parser::paramTypeList() {
+  Node* node = new Node();
+  node->type = PARAMETER_TYPE_LIST;
+  while (true) {
+    Node* param = paramDeclaration();
+    node->children.push_back(param);
+    if (!tokenizer.consume(Tokenizer::COMMA_OP_TOKEN)) {
+      return node;
+    }
+  }
+}
+Node* Parser::paramDeclaration() {
+  Node* node = new Node();
+  node->type = PARAMETER_DECLARATION;
+  node->children.push_back(translationUnit());
+  return node;
 }
 
 }  // namespace Parser

@@ -16,9 +16,13 @@ class Parser {
  private:
   Tokenizer::Tokenizer tokenizer;
   Node* create_node_by_lr(NodeType type, Node* left, Node* right);
+  Node* translationUnit();
   Node* expr();
   Node* mul();
   Node* primary();
+  Node* directDeclarator();
+  Node* paramTypeList();
+  Node* paramDeclaration();
 
  public:
   explicit Parser(Tokenizer::Tokenizer tokenizer);

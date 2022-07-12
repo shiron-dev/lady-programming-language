@@ -14,6 +14,8 @@ std::string Parser::get_str_from_node_type(NodeType type) {
   switch (type) {
     case TRANSLATION_UNIT:
       return "translation-unit";
+    case DIRECT_DECLARATOR:
+      return "direct-declarator";
     case CONSTANT_EXPRESSION:
       return "constant-expression";
     case LOGICAL_OR_EXPRESSION:
@@ -40,6 +42,10 @@ std::string Parser::get_str_from_node_type(NodeType type) {
       return "number-literal";
     case CONSTANT:
       return "constant";
+    case PARAMETER_TYPE_LIST:
+      return "parameter-type-list";
+    case PARAMETER_DECLARATION:
+      return "parameter-declaration";
     default:
       return "unknown";
   }
