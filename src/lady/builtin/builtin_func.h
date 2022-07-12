@@ -3,6 +3,7 @@
 
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../func.h"
@@ -12,7 +13,7 @@ namespace BuiltIn {
 enum BuiltInFuncType { PRINT };
 class LadyBuiltInFuncPrint : public LadyFuncObject {
  public:
-  explicit LadyBuiltInFuncPrint();
+  LadyBuiltInFuncPrint();
   ~LadyBuiltInFuncPrint();
   std::vector<LadyObject *> run_func(std::map<std::string, LadyObject *> args);
 };
