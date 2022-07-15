@@ -5,9 +5,7 @@
 namespace Executor {
 void Executor::run_ast(Parser::Node* ast_node) {
   LadyObject* obj = node_runner(ast_node);
-  Lady::LadyFuncObject* print_func =
-      Lady::BuiltIn::get_lady_builtin_func(Lady::BuiltIn::PRINT);
-  print_func->run_func({{"", obj}});
+  delete obj;
 }
 LadyObject* Executor::node_runner(Parser::Node* node) {
   Parser::NodeType type = node->type;
@@ -27,6 +25,19 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
     } else {
       return node_runner(node->children[0]);
     }
+  }
+  if (type == Parser::DIRECT_DECLARATOR) {
+    return run_func(node);
+  }
+  if (type == Parser::PARAMETER_TYPE_LIST) {
+    LadyObject* ret = new LadyObject(Lady::LADY_OBJ);
+    for (Parser::Node* n : node->children) {
+      ret->children.push_back(node_runner(n));
+    }
+    return ret;
+  }
+  if (type == Parser::PARAMETER_DECLARATION) {
+    return node_runner(node->children[0]);
   }
   if (type == Parser::TRANSLATION_UNIT) {
     // TODO(s): 子が居ない場合、子が複数いる場合
@@ -63,5 +74,22 @@ LadyObject* Executor::run_expr(Parser::Node* node) {
   delete l_value;
   delete r_value;
   return ret;
+}
+LadyObject* Executor::run_func(Parser::Node* node) {
+  Lady::LadyFuncObject* func = nullptr;
+  LadyObject* args = node_runner(node->children[0]);
+  Lady::BuiltIn::BuiltInFuncType builtin_type =
+      Lady::BuiltIn::get_builtin_func_type_by_name(node->token.op);
+  if (builtin_type != Lady::BuiltIn::NONE) {
+    func = Lady::BuiltIn::get_lady_builtin_func(builtin_type);
+  } else {
+    // 組み込み関数ではなかった場合の処理
+  }
+  func->run_func(args);
+  delete args;
+  if (func != nullptr) {
+    delete func;
+  }
+  return new LadyObject(Lady::LADY_NONE);
 }
 }  // namespace Executor

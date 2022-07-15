@@ -29,19 +29,25 @@ class LadyValue {
   void set_num(double num);
 };
 
-enum LadyObjectType { LADY_VALUE, LADY_LITERAL, LADY_FUNC };
+enum LadyObjectType {
+  LADY_VALUE,
+  LADY_LITERAL,
+  LADY_FUNC,
+  LADY_OBJ,
+  LADY_NONE
+};
 class LadyObject {
  private:
   LadyObjectType type;
   std::string name;
   LadyObject* parent = nullptr;
-  std::vector<LadyObject*> children;
   LadyValue* value = nullptr;
   LadyFuncObject* func = nullptr;
 
  public:
   explicit LadyObject(LadyObjectType type);
   ~LadyObject();
+  std::vector<LadyObject*> children;
   LadyObjectType get_type();
   LadyObject* get_parent();
   LadyValue* get_value();

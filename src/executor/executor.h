@@ -14,6 +14,7 @@ class Executor {
  private:
   LadyObject* node_runner(Parser::Node* node);
   LadyObject* run_expr(Parser::Node* node);
+  LadyObject* run_func(Parser::Node* node);
 
  public:
   void run_ast(Parser::Node* ast_node);

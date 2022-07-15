@@ -67,6 +67,9 @@ LadyObject::LadyObject(LadyObjectType type) : type(type) {
     case LADY_FUNC:
       func = new LadyFuncObject();
       break;
+    case LADY_NONE:
+      // 何もさせない
+      break;
     default:
       break;
   }
