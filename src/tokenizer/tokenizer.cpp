@@ -69,7 +69,18 @@ TokenObj Tokenizer::get_last_token() {
   return token_vector[current_token_it - 1];
 }
 TokenObj Tokenizer::get_token_at_by_current(size_t it) {
-  return token_vector[current_token_it + it];
+  int c = 1;
+  int i = 0;
+  while (true) {
+    if (it == c) {
+      break;
+    }
+    i--;
+    if (token_vector[current_token_it + i].type != SPACE_TOKEN) {
+      c--;
+    }
+  }
+  return token_vector[current_token_it + i];
 }
 
 void Tokenizer::token_it_back() { current_token_it--; }
