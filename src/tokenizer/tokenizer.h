@@ -24,6 +24,7 @@ class Tokenizer {
   explicit Tokenizer(std::string code_str = "");
   void split_token();
   bool consume(TokenType type);
+  bool while_token_before(TokenType type);
   TokenObj get_last_token();
   TokenObj get_token_at_by_current(size_t it);
   void token_it_back();

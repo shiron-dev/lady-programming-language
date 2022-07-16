@@ -16,6 +16,12 @@ LadyValue::~LadyValue() {
     delete data;
   }
 }
+void LadyValue::delete_data_safe() {
+  if (data_length != 0) {
+    delete data;
+    data_length = 0;
+  }
+}
 void LadyValue::set_type(LadyValueType type) { this->type = type; }
 LadyValueType LadyValue::get_type() { return type; }
 double LadyValue::get_num() {
@@ -38,10 +44,7 @@ void LadyValue::set_num(double num) {
     return;
   }
   if (type == LADY_NUM) {
-    if (data_length != 0) {
-      delete data;
-      data_length = 0;
-    }
+    delete_data_safe();
     union u_num {
       double d;
       std::byte c[8];
@@ -60,7 +63,7 @@ void LadyValue::set_num(double num) {
 }
 std::string LadyValue::get_to_str() {
   if (type == LADY_STRING) {
-    char *c = new char(data_length);
+    char *c = new char[data_length];
     for (size_t i = 0; i < data_length; i++) {
       c[i] = static_cast<char>(data[i]);
     }
@@ -81,6 +84,19 @@ std::string LadyValue::get_to_str() {
     return str;
   }
   return "";
+}
+void LadyValue::set_str(std::string str) {
+  if (type == LADY_STRING) {
+    delete_data_safe();
+    const char *c = str.c_str();
+    data_length = sizeof(c) / sizeof(char);
+    data = new std::byte[data_length];
+    for (size_t i = 0; i < data_length; i++) {
+      data[i] = static_cast<std::byte>(c[i]);
+    }
+  } else {
+    throw;
+  }
 }
 
 LadyObject::LadyObject(LadyObjectType type) : type(type) {

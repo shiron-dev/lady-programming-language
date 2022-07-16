@@ -37,9 +37,10 @@ void Tokenizer::split_code_by_token_type(TokenType t_type) {
 void Tokenizer::split_token() {
   token_vector.push_back(TokenObj{ANY_TOKEN, code_str});
   const TokenType split_token_array[] = {
-      ADD_OP_TOKEN,   SUB_OP_TOKEN,        MUL_OP_TOKEN,
-      DIV_OP_TOKEN,   BRACKETS_L_OP_TOKEN, BRACKETS_R_OP_TOKEN,
-      COMMA_OP_TOKEN, SPACE_TOKEN,         NEW_LINE_TOKEN};
+      ADD_OP_TOKEN,   SUB_OP_TOKEN,          MUL_OP_TOKEN,
+      DIV_OP_TOKEN,   BRACKETS_L_OP_TOKEN,   BRACKETS_R_OP_TOKEN,
+      COMMA_OP_TOKEN, DOUBLE_QUOTE_OP_TOKEN, SPACE_TOKEN,
+      NEW_LINE_TOKEN};
   for (TokenType t_type : split_token_array) {
     split_code_by_token_type(t_type);
   }
@@ -63,6 +64,16 @@ bool Tokenizer::consume(TokenType type) {
   }
   std::cout << "CONSUME ERROR" << std::endl;
   return false;
+}
+bool Tokenizer::while_token_before(TokenType type) {
+  if (token_vector.size() == 0 || current_token_it >= token_vector.size()) {
+    return false;
+  }
+  if (token_vector[current_token_it].type == type) {
+    return false;
+  }
+  current_token_it++;
+  return true;
 }
 
 TokenObj Tokenizer::get_last_token() {

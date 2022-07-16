@@ -9,9 +9,7 @@ LadyBuiltInFuncPrint::~LadyBuiltInFuncPrint() {}
 LadyObject *LadyBuiltInFuncPrint::run_func(LadyObject *args) {
   std::string str = "";
   for (LadyObject *obj : args->children) {
-    if (obj->get_value()->get_type() == Lady::LADY_NUM) {
-      str += obj->get_value()->get_to_str() + " ";
-    }
+    str += obj->get_value()->get_to_str() + " ";
   }
   printf("%s\n", str.c_str());
   LadyObject *ret = new LadyObject(LADY_NONE);

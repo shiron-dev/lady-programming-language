@@ -17,14 +17,7 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
     }
   }
   if (type == Parser::PRIMARY_EXPRESSION) {
-    if (node->token.type == Tokenizer::ANY_TOKEN) {
-      LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
-      obj->get_value()->set_type(Lady::LADY_NUM);
-      obj->get_value()->set_num(std::stod(node->token.op));
-      return obj;
-    } else {
-      return node_runner(node->children[0]);
-    }
+    return primary_node_to_obj(node);
   }
   if (type == Parser::DIRECT_DECLARATOR) {
     return run_func(node);
@@ -92,4 +85,21 @@ LadyObject* Executor::run_func(Parser::Node* node) {
   }
   return ret;
 }
+
+LadyObject* Executor::primary_node_to_obj(Parser::Node* node) {
+  if (node->children[0]->type == Parser::NUMBER_LITERAL) {
+    LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
+    obj->get_value()->set_type(Lady::LADY_NUM);
+    obj->get_value()->set_num(std::stod(node->children[0]->token.op));
+    return obj;
+  } else if (node->children[0]->type == Parser::STRING_LITERAL) {
+    LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
+    obj->get_value()->set_type(Lady::LADY_STRING);
+    obj->get_value()->set_str(node->children[0]->token.op);
+    return obj;
+  } else {
+    return node_runner(node->children[0]);
+  }
+}
+
 }  // namespace Executor

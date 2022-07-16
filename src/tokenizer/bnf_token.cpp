@@ -17,6 +17,8 @@ std::string get_operator_from_type(TokenType op_type) {
       return ")";
     case COMMA_OP_TOKEN:
       return ",";
+    case DOUBLE_QUOTE_OP_TOKEN:
+      return "\"";
     case SPACE_TOKEN:
       return " ";
     case NEW_LINE_TOKEN:

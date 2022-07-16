@@ -17,6 +17,7 @@ class LadyValue {
   bool is_copy = false;
   bool is_constant = false;
   bool is_locked = false;
+  void delete_data_safe();
 
  public:
   explicit LadyValue(LadyValueType type = LADY_ANY_TYPE,
@@ -28,6 +29,7 @@ class LadyValue {
   double get_num();
   void set_num(double num);
   std::string get_to_str();
+  void set_str(std::string str);
 };
 
 enum LadyObjectType {

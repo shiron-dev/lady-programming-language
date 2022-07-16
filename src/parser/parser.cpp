@@ -88,10 +88,26 @@ Node* Parser::primary() {
     std::cout << "DEBUG:::PRIMARY" << std::endl;
     return node;
   }
+  if (tokenizer.consume(Tokenizer::DOUBLE_QUOTE_OP_TOKEN)) {
+    Node* node = new Node();
+    node->type = PRIMARY_EXPRESSION;
+    Node* str_node = new Node();
+    node->children.push_back(str_node);
+    str_node->type = STRING_LITERAL;
+    str_node->token = tokenizer.get_last_token();
+    str_node->token.op = "";
+    while (tokenizer.while_token_before(Tokenizer::DOUBLE_QUOTE_OP_TOKEN)) {
+      str_node->token.op += tokenizer.get_last_token().op;
+    }
+    tokenizer.consume(Tokenizer::DOUBLE_QUOTE_OP_TOKEN);
+    return node;
+  }
   if (tokenizer.consume(Tokenizer::ANY_TOKEN)) {
     Node* node = new Node();
     node->type = PRIMARY_EXPRESSION;
-    node->token = tokenizer.get_last_token();
+    node->children.push_back(new Node());
+    node->children[0]->type = NUMBER_LITERAL;
+    node->children[0]->token = tokenizer.get_last_token();
     return node;
   }
   std::cout << "NO ANY TOKEN" << std::endl;
