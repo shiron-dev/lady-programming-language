@@ -69,8 +69,8 @@ TokenObj Tokenizer::get_last_token() {
   return token_vector[current_token_it - 1];
 }
 TokenObj Tokenizer::get_token_at_by_current(size_t it) {
-  int c = 1;
-  int i = 0;
+  size_t c = 1;
+  size_t i = 0;
   while (true) {
     if (it == c) {
       break;
