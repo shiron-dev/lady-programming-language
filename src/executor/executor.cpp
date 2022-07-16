@@ -85,11 +85,11 @@ LadyObject* Executor::run_func(Parser::Node* node) {
   } else {
     // 組み込み関数ではなかった場合の処理
   }
-  func->run_func(args);
+  LadyObject* ret = func->run_func(args);
   delete args;
   if (func != nullptr) {
     delete func;
   }
-  return new LadyObject(Lady::LADY_NONE);
+  return ret;
 }
 }  // namespace Executor

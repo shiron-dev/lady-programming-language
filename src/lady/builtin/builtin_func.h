@@ -15,7 +15,7 @@ class LadyBuiltInFuncPrint : public LadyFuncObject {
  public:
   LadyBuiltInFuncPrint();
   ~LadyBuiltInFuncPrint();
-  std::vector<LadyObject *> run_func(LadyObject *args);
+  LadyObject *run_func(LadyObject *args);
 };
 LadyFuncObject *get_lady_builtin_func(BuiltInFuncType func_type);
 BuiltInFuncType get_builtin_func_type_by_name(std::string name);

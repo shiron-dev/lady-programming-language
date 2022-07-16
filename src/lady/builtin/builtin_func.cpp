@@ -6,7 +6,7 @@ namespace Lady {
 namespace BuiltIn {
 LadyBuiltInFuncPrint::LadyBuiltInFuncPrint() {}
 LadyBuiltInFuncPrint::~LadyBuiltInFuncPrint() {}
-std::vector<LadyObject *> LadyBuiltInFuncPrint::run_func(LadyObject *args) {
+LadyObject *LadyBuiltInFuncPrint::run_func(LadyObject *args) {
   std::string str = "";
   for (LadyObject *obj : args->children) {
     if (obj->get_value()->get_type() == Lady::LADY_NUM) {
@@ -14,7 +14,7 @@ std::vector<LadyObject *> LadyBuiltInFuncPrint::run_func(LadyObject *args) {
     }
   }
   printf("%s\n", str.c_str());
-  std::vector<LadyObject *> ret;
+  LadyObject *ret = new LadyObject(LADY_NONE);
   return ret;
 }
 LadyFuncObject *get_lady_builtin_func(BuiltInFuncType func_type) {
