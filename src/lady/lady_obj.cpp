@@ -89,7 +89,7 @@ void LadyValue::set_str(std::string str) {
   if (type == LADY_STRING) {
     delete_data_safe();
     const char *c = str.c_str();
-    data_length = sizeof(c) / sizeof(char);
+    data_length = strlen(c);
     data = new std::byte[data_length];
     for (size_t i = 0; i < data_length; i++) {
       data[i] = static_cast<std::byte>(c[i]);
