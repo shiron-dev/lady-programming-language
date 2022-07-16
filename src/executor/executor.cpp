@@ -33,7 +33,9 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
     return node_runner(node->children[0]);
   }
   if (type == Parser::TRANSLATION_UNIT) {
-    // TODO(s): 子が居ない場合、子が複数いる場合
+    if (node->children.size() != 1) {
+      throw;
+    }
     return node_runner(node->children[0]);
   }
   return nullptr;

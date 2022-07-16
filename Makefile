@@ -41,18 +41,21 @@ directories:
 	-@mkdir -p $(EXEDIR)
 	-@mkdir -p $(OBJDIRS)
 
-
-#make test
-.PHONY: test
-test: lint $(EXENAME)
-
 #make run
 .PHONY: run
 run: $(EXENAME)
 	./$(EXENAME)$(EXEEXT)
 
+#make test
+.PHONY: test
+test: lint $(EXENAME)
 
 #make clean
 .PHONY: clean
 clean: 
 	-@rm -r $(EXEDIR)/* 
+
+#make sample
+.PHONY: sample1
+sample1: $(EXENAME)
+	./$(EXENAME)$(EXEEXT) samples/hello.lady

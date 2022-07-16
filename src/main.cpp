@@ -2,13 +2,17 @@
 #include <stack>
 
 #include "executor/executor.h"
+#include "file_io.h"
 #include "parser/parser.h"
 
-int main() {
-  Parser::Parser parser =
-      Parser::Parser(Tokenizer::Tokenizer("print(\"Hello\", 22-10, 5/3)"));
+int main(int argc, char *argv[]) {
+  std::string file_data = "print(\"Hello,lady!\")";
+  if (2 <= argc) {
+    file_data = file_io::get_file_data(argv[1]);
+  }
+  Parser::Parser parser = Parser::Parser(Tokenizer::Tokenizer(file_data));
   Parser::Node *root_node = parser.get_parse_node();
-  print_node(root_node);
+  Parser::print_node(root_node);
   Executor::Executor executor;
   executor.run_ast(root_node);
   delete root_node;
