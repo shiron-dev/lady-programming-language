@@ -27,6 +27,7 @@ class LadyValue {
   LadyValueType get_type();
   double get_num();
   void set_num(double num);
+  std::string get_to_str();
 };
 
 enum LadyObjectType {

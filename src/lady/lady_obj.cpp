@@ -58,6 +58,30 @@ void LadyValue::set_num(double num) {
     is_locked = true;
   }
 }
+std::string LadyValue::get_to_str() {
+  if (type == LADY_STRING) {
+    char *c = new char(data_length);
+    for (size_t i = 0; i < data_length; i++) {
+      c[i] = static_cast<char>(data[i]);
+    }
+    return std::string(c);
+  }
+  if (type == LADY_NUM) {
+    std::string str = std::to_string(get_num());
+    for (size_t i = str.length() - 1; 0 <= i; i--) {
+      if (str[i] == '0') {
+        str = str.substr(0, i);
+      } else {
+        break;
+      }
+    }
+    if (str[str.length() - 1] == '.') {
+      str = str.substr(0, str.length() - 1);
+    }
+    return str;
+  }
+  return "";
+}
 
 LadyObject::LadyObject(LadyObjectType type) : type(type) {
   switch (type) {

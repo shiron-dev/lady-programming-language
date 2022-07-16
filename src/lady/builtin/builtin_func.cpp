@@ -10,7 +10,7 @@ LadyObject *LadyBuiltInFuncPrint::run_func(LadyObject *args) {
   std::string str = "";
   for (LadyObject *obj : args->children) {
     if (obj->get_value()->get_type() == Lady::LADY_NUM) {
-      str += std::to_string(obj->get_value()->get_num()) + " ";
+      str += obj->get_value()->get_to_str() + " ";
     }
   }
   printf("%s\n", str.c_str());

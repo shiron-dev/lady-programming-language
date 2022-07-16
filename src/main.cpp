@@ -6,7 +6,7 @@
 
 int main() {
   Parser::Parser parser =
-      Parser::Parser(Tokenizer::Tokenizer("print (22-10,23)"));
+      Parser::Parser(Tokenizer::Tokenizer("print (22-10,5/3)"));
   Parser::Node *root_node = parser.get_parse_node();
   print_node(root_node);
   Executor::Executor executor;
