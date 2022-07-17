@@ -78,19 +78,18 @@ bool Tokenizer::consume(TokenType type) {
   if (token_vector.size() == 0 || current_token_it >= token_vector.size()) {
     return false;
   }
-  if (get_operator_from_type(type) != "" || type == ANY_TOKEN) {
-    while (token_vector[current_token_it].type == SPACE_TOKEN ||
-           token_vector[current_token_it].type == NEW_LINE_TOKEN) {
-      current_token_it++;
-    }
-    if (token_vector[current_token_it].type == type) {
-      current_token_it++;
-      return true;
-    } else {
-      return false;
-    }
+  while (token_vector[current_token_it].type == SPACE_TOKEN) {
+    current_token_it++;
   }
-  std::cout << "CONSUME ERROR" << std::endl;
+  if (token_vector[current_token_it].type == type) {
+    current_token_it++;
+    return true;
+  } else {
+    return false;
+  }
+  if (type != NEW_LINE_TOKEN) {
+    std::cout << "CONSUME ERROR" << std::endl;
+  }
   return false;
 }
 bool Tokenizer::while_token_before(TokenType type) {

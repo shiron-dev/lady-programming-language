@@ -1,5 +1,6 @@
 #include "parser.h"
 
+#include <cstring>
 #include <iostream>
 
 namespace Parser {
@@ -22,13 +23,7 @@ void print_node(Node* parent_node, int deep) {
 
 Parser::Parser(Tokenizer::Tokenizer tokenizer) : tokenizer(tokenizer) {}
 
-Node* Parser::get_parse_node() {
-  Node* root_node = new Node();
-  root_node->type = TRANSLATION_UNIT;
-  root_node->children.push_back(translationUnit());
-
-  return root_node;
-}
+Node* Parser::get_parse_node() { return translationUnit(); }
 
 Node* Parser::create_node_by_lr(NodeType type, Node* left, Node* right) {
   Node* node = new Node(type);
@@ -42,7 +37,18 @@ Node* Parser::create_node_by_lr(NodeType type, Node* left, Node* right) {
   return node;
 }
 
-Node* Parser::translationUnit() { return directDeclarator(); }
+Node* Parser::translationUnit() {
+  Node* node = new Node();
+  node->type = TRANSLATION_UNIT;
+  while (true) {
+    node->children.push_back(node_parse());
+    if (!tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
+      break;
+    }
+  }
+  return node;
+}
+Node* Parser::node_parse() { return directDeclarator(); }
 
 Node* Parser::expr() {
   Node* node = mul();
@@ -146,7 +152,7 @@ Node* Parser::paramTypeList() {
 Node* Parser::paramDeclaration() {
   Node* node = new Node();
   node->type = PARAMETER_DECLARATION;
-  node->children.push_back(translationUnit());
+  node->children.push_back(node_parse());
   return node;
 }
 

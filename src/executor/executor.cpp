@@ -33,10 +33,15 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
     return node_runner(node->children[0]);
   }
   if (type == Parser::TRANSLATION_UNIT) {
-    if (node->children.size() != 1) {
+    if (node->children.size() < 1) {
       throw;
     }
-    return node_runner(node->children[0]);
+    LadyObject* last_obj = new LadyObject(Lady::LADY_NONE);
+    for (Parser::Node* c_node : node->children) {
+      delete last_obj;
+      last_obj = node_runner(c_node);
+    }
+    return last_obj;
   }
   return nullptr;
 }

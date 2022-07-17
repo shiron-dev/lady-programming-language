@@ -5,6 +5,7 @@
 
 namespace file_io {
 std::string get_file_data(char* url);
+std::string remove_eof(std::string str);
 }  // namespace file_io
 
 #endif  // SRC_FILE_IO_H_
