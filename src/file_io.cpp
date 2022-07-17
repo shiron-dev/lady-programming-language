@@ -1,7 +1,7 @@
+#include "file_io.h"
+
 #include <fstream>
 #include <iostream>
-
-#include "file_io.h"
 
 namespace file_io {
 std::string get_file_data(char *url) {
@@ -15,6 +15,6 @@ std::string get_file_data(char *url) {
   while (getline(ifs, str)) {
     ret += str + "\n";
   }
-  return str;
+  return ret;
 }
 }  // namespace file_io
