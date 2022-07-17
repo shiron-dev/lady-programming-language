@@ -80,15 +80,16 @@ TokenObj Tokenizer::get_last_token() {
   return token_vector[current_token_it - 1];
 }
 TokenObj Tokenizer::get_token_at_by_current(size_t it) {
-  size_t c = 1;
+  size_t c = 0;
   size_t i = 0;
+  size_t add_value = it < 0 ? 1 : -1;
   while (true) {
     if (it == c) {
       break;
     }
-    i--;
+    i += add_value;
     if (token_vector[current_token_it + i].type != SPACE_TOKEN) {
-      c--;
+      c += add_value;
     }
   }
   return token_vector[current_token_it + i];

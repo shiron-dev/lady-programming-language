@@ -117,7 +117,7 @@ Node* Parser::directDeclarator() {
   if (tokenizer.consume(Tokenizer::ANY_TOKEN)) {
     if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
       Node* node = new Node();
-      node->token = tokenizer.get_token_at_by_current(-1);
+      node->token = tokenizer.get_token_at_by_current(-2);
       node->type = DIRECT_DECLARATOR;
       Node* param_node = paramTypeList();
       // param_node->token = tokenizer.get_last_token();
