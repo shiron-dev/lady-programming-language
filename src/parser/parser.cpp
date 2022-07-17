@@ -10,11 +10,21 @@ void print_node(Node* parent_node, int deep) {
     nest_str += "|";
   }
   if (parent_node->children.size() == 0) {
-    printf("%s\t:%s:\t:%s:\n", nest_str.c_str(), parent_node->token.op.c_str(),
-           get_str_from_node_type(parent_node->type).c_str());
+    printf("%s\t:%s:\t:%s:\t\t%s:%d,%d(%d)\n", nest_str.c_str(),
+           parent_node->token.op.c_str(),
+           get_str_from_node_type(parent_node->type).c_str(),
+           parent_node->token.code_place.file_name.c_str(),
+           parent_node->token.code_place.line_no,
+           parent_node->token.code_place.line_str_no,
+           parent_node->token.indent_no);
   } else {
-    printf("%s:%s:\t:%s:\n", nest_str.c_str(), parent_node->token.op.c_str(),
-           get_str_from_node_type(parent_node->type).c_str());
+    printf("%s:%s:\t:%s:\t\t%s:%d,%d(%d)\n", nest_str.c_str(),
+           parent_node->token.op.c_str(),
+           get_str_from_node_type(parent_node->type).c_str(),
+           parent_node->token.code_place.file_name.c_str(),
+           parent_node->token.code_place.line_no,
+           parent_node->token.code_place.line_str_no,
+           parent_node->token.indent_no);
     for (Node* c_node : parent_node->children) {
       print_node(c_node, deep + 1);
     }

@@ -8,20 +8,29 @@
 #include "bnf_token.h"
 
 namespace Tokenizer {
+struct CodePlace {
+  std::string file_name;
+  int line_no;
+  int line_str_no;
+};
 struct TokenObj {
   TokenType type;
   std::string op;
+  int indent_no;
+  CodePlace code_place;
 };
 
 class Tokenizer {
  private:
   std::string code_str;
+  std::string file_name;
   std::vector<TokenObj> token_vector;
   size_t current_token_it = 0;
-  void split_code_by_token_type(TokenType t_type, int new_line = 0);
+  void split_code_by_token_type(TokenType t_type);
+  void pre_split(int line_type = 0);
 
  public:
-  explicit Tokenizer(std::string code_str = "");
+  explicit Tokenizer(std::string code_str = "", std::string file_name = "");
   void split_token();
   bool consume(TokenType type);
   bool while_token_before(TokenType type);

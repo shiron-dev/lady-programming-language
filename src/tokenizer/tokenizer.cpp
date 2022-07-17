@@ -3,7 +3,8 @@
 #include <iostream>
 
 namespace Tokenizer {
-Tokenizer::Tokenizer(std::string code_str) : code_str(code_str) {
+Tokenizer::Tokenizer(std::string code_str, std::string file_name)
+    : code_str(code_str), file_name(file_name) {
   split_token();
   /*
   for (TokenObj token : token_vector) {
@@ -13,22 +14,9 @@ Tokenizer::Tokenizer(std::string code_str) : code_str(code_str) {
   */
 }
 
-void Tokenizer::split_code_by_token_type(TokenType t_type, int new_line) {
-  size_t last_vector_size = token_vector.size();
+void Tokenizer::split_code_by_token_type(TokenType t_type) {
   std::string op = get_operator_from_type(t_type);
-  if (t_type == NEW_LINE_TOKEN) {
-    switch (new_line) {
-      case 0:
-        op = "\r\n";
-        break;
-      case 1:
-        op = "\r";
-        break;
-      case 2:
-        op = "\n";
-        break;
-    }
-  }
+
   std::vector<TokenObj> t_vector = token_vector;
   token_vector.clear();
   for (TokenObj token : t_vector) {
@@ -39,36 +27,87 @@ void Tokenizer::split_code_by_token_type(TokenType t_type, int new_line) {
         break;
       }
       if (str.length() == op.length()) {
-        token_vector.push_back(TokenObj{t_type, str});
+        token_vector.push_back(
+            TokenObj{t_type, str, token.indent_no, token.code_place});
         str = "";
         break;
       }
       if (it == 0) {
-        token_vector.push_back(TokenObj{t_type, str.substr(it, op.length())});
+        token_vector.push_back(TokenObj{t_type, str.substr(it, op.length()),
+                                        token.indent_no, token.code_place});
         str = str.substr(op.length());
       } else {
-        token_vector.push_back(TokenObj{token.type, str.substr(0, it)});
-        token_vector.push_back(TokenObj{t_type, str.substr(it, op.length())});
+        token_vector.push_back(TokenObj{token.type, str.substr(0, it),
+                                        token.indent_no, token.code_place});
+        token_vector.push_back(TokenObj{t_type, str.substr(it, op.length()),
+                                        token.indent_no, token.code_place});
         str = str.substr(it + op.length());
       }
     }
     if (str != "") {
-      token_vector.push_back(TokenObj{token.type, str});
+      token_vector.push_back(
+          TokenObj{token.type, str, token.indent_no, token.code_place});
     }
   }
-  if (t_type == NEW_LINE_TOKEN && last_vector_size == token_vector.size() &&
-      new_line < 2) {
-    split_code_by_token_type(t_type, new_line + 1);
+}
+
+void Tokenizer::pre_split(int line_type) {
+  std::string op = "";
+  switch (line_type) {
+    case 0:
+      op = "\r\n";
+      break;
+    case 1:
+      op = "\r";
+      break;
+    case 2:
+      op = "\n";
+      break;
+  }
+
+  std::string str = code_str;
+  int line_no = 0;
+  while (true) {
+    line_no++;
+
+    size_t it = str.find(op);
+    if (it == std::string::npos) {
+      break;
+    }
+    token_vector.push_back(TokenObj{ANY_TOKEN, str.substr(0, it), 0,
+                                    CodePlace{file_name, line_no, 1}});
+    token_vector.push_back(TokenObj{NEW_LINE_TOKEN, str.substr(it, op.length()),
+                                    0, CodePlace{file_name, line_no, 1}});
+    str = str.substr(it + op.length());
+  }
+  token_vector.push_back(
+      TokenObj{ANY_TOKEN, str, 0, CodePlace{file_name, line_no, 1}});
+
+  if (0 == token_vector.size() && line_type < 2) {
+    pre_split(line_type + 1);
+  }
+
+  // インデント解析
+  for (size_t i = 0; i < token_vector.size(); i++) {
+    int indent_no = 0;
+    size_t j = 0;
+    while (j < token_vector[i].op.length() && token_vector[i].op[j] == ' ') {
+      indent_no++;
+      j++;
+    }
+    token_vector[i].indent_no = indent_no;
+    token_vector[i].op = token_vector[i].op.substr(j);
   }
 }
 
 void Tokenizer::split_token() {
-  token_vector.push_back(TokenObj{ANY_TOKEN, code_str});
+  // コードの位置情報保持のために先に行で分割する
+  pre_split();
+
   const TokenType split_token_array[] = {
       ADD_OP_TOKEN,   SUB_OP_TOKEN,          MUL_OP_TOKEN,
       DIV_OP_TOKEN,   BRACKETS_L_OP_TOKEN,   BRACKETS_R_OP_TOKEN,
-      COMMA_OP_TOKEN, DOUBLE_QUOTE_OP_TOKEN, SPACE_TOKEN,
-      NEW_LINE_TOKEN};
+      COMMA_OP_TOKEN, DOUBLE_QUOTE_OP_TOKEN, SPACE_TOKEN};
   for (TokenType t_type : split_token_array) {
     split_code_by_token_type(t_type);
   }
