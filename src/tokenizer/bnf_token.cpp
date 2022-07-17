@@ -22,7 +22,6 @@ std::string get_operator_from_type(TokenType op_type) {
     case SPACE_TOKEN:
       return " ";
     case NEW_LINE_TOKEN:
-      return "\n";
     default:
       return "";
   }

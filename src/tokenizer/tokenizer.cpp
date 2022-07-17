@@ -7,30 +7,58 @@ Tokenizer::Tokenizer(std::string code_str) : code_str(code_str) {
   split_token();
   /*
   for (TokenObj token : token_vector) {
-    std::cout << get_operator_from_type(token.type) << "_:::::::::_" << token.op
+    std::cout << get_operator_from_type(token.type) << "<:::::::::>" << token.op
               << std::endl;
   }
   */
 }
 
-void Tokenizer::split_code_by_token_type(TokenType t_type) {
+void Tokenizer::split_code_by_token_type(TokenType t_type, int new_line) {
+  size_t last_vector_size = token_vector.size();
   std::string op = get_operator_from_type(t_type);
+  if (t_type == NEW_LINE_TOKEN) {
+    switch (new_line) {
+      case 0:
+        op = "\r\n";
+        break;
+      case 1:
+        op = "\r";
+        break;
+      case 2:
+        op = "\n";
+        break;
+    }
+  }
   std::vector<TokenObj> t_vector = token_vector;
   token_vector.clear();
   for (TokenObj token : t_vector) {
     std::string str = token.op;
     while (true) {
-      size_t it = str.find_first_of(op);
-      if (it == std::string::npos) {
+      size_t it = str.find(op);
+      if (it == std::string::npos || !(op.length() <= str.length())) {
         break;
       }
-      token_vector.push_back(TokenObj{token.type, str.substr(0, it)});
-      token_vector.push_back(TokenObj{t_type, str.substr(it, 1)});
-      str = str.substr(it + 1);
+      if (str.length() == op.length()) {
+        token_vector.push_back(TokenObj{t_type, str});
+        str = "";
+        break;
+      }
+      if (it == 0) {
+        token_vector.push_back(TokenObj{t_type, str.substr(it, op.length())});
+        str = str.substr(op.length());
+      } else {
+        token_vector.push_back(TokenObj{token.type, str.substr(0, it)});
+        token_vector.push_back(TokenObj{t_type, str.substr(it, op.length())});
+        str = str.substr(it + op.length());
+      }
     }
     if (str != "") {
       token_vector.push_back(TokenObj{token.type, str});
     }
+  }
+  if (t_type == NEW_LINE_TOKEN && last_vector_size == token_vector.size() &&
+      new_line < 2) {
+    split_code_by_token_type(t_type, new_line + 1);
   }
 }
 
