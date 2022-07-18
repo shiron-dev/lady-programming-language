@@ -3,6 +3,9 @@
 #include <cstring>
 #include <iostream>
 
+#define BOOL_TRUE_LITERAL_OP "true"
+#define BOOL_FALSE_LITERAL_OP "false"
+
 namespace Parser {
 void print_node(Node* parent_node, int deep) {
   std::string nest_str = "";
@@ -122,8 +125,13 @@ Node* Parser::primary() {
     Node* node = new Node();
     node->type = PRIMARY_EXPRESSION;
     node->children.push_back(new Node());
-    node->children[0]->type = NUMBER_LITERAL;
-    node->children[0]->token = tokenizer.get_last_token();
+    Tokenizer::TokenObj token = tokenizer.get_last_token();
+    if (token.op == BOOL_TRUE_LITERAL_OP || token.op == BOOL_FALSE_LITERAL_OP) {
+      node->children[0]->type = BOOL_LITERAL;
+    } else {
+      node->children[0]->type = NUMBER_LITERAL;
+    }
+    node->children[0]->token = token;
     return node;
   }
   std::cout << "NO ANY TOKEN" << std::endl;

@@ -2,6 +2,8 @@
 
 #include "../lady/builtin/builtin_func.h"
 
+#define BOOL_TRUE_LITERAL_OP "true"
+
 namespace Executor {
 void Executor::run_ast(Parser::Node* ast_node) {
   LadyObject* obj = node_runner(ast_node);
@@ -103,6 +105,12 @@ LadyObject* Executor::primary_node_to_obj(Parser::Node* node) {
     LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
     obj->get_value()->set_type(Lady::LADY_STRING);
     obj->get_value()->set_str(node->children[0]->token.op);
+    return obj;
+  } else if (node->children[0]->type == Parser::BOOL_LITERAL) {
+    LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
+    obj->get_value()->set_type(Lady::LADY_BOOL);
+    obj->get_value()->set_bool(node->children[0]->token.op ==
+                               BOOL_TRUE_LITERAL_OP);
     return obj;
   } else {
     return node_runner(node->children[0]);

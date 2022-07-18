@@ -59,3 +59,8 @@ clean:
 .PHONY: sample1
 sample1: $(EXENAME)
 	./$(EXENAME)$(EXEEXT) samples/hello.lady
+
+#make sample
+.PHONY: sample2
+sample2: $(EXENAME)
+	./$(EXENAME)$(EXEEXT) samples/if.lady

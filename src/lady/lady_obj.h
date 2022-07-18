@@ -7,7 +7,7 @@
 #include "func.h"
 
 namespace Lady {
-enum LadyValueType { LADY_NUM, LADY_STRING, LADY_ANY_TYPE };
+enum LadyValueType { LADY_NUM, LADY_STRING, LADY_BOOL, LADY_ANY_TYPE };
 class LadyValue {
  private:
   std::byte* data;
@@ -30,6 +30,8 @@ class LadyValue {
   void set_num(double num);
   std::string get_to_str();
   void set_str(std::string str);
+  bool get_bool();
+  void set_bool(bool flag);
 };
 
 enum LadyObjectType {

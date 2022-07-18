@@ -61,6 +61,36 @@ void LadyValue::set_num(double num) {
     is_locked = true;
   }
 }
+void LadyValue::set_str(std::string str) {
+  if (type == LADY_STRING) {
+    delete_data_safe();
+    const char *c = str.c_str();
+    data_length = strlen(c);
+    data = new std::byte[data_length];
+    for (size_t i = 0; i < data_length; i++) {
+      data[i] = static_cast<std::byte>(c[i]);
+    }
+  } else {
+    throw;
+  }
+}
+bool LadyValue::get_bool() {
+  if (type == LADY_BOOL) {
+    return data[0] == static_cast<std::byte>(0xff);
+  } else {
+    throw;
+  }
+}
+void LadyValue::set_bool(bool flag) {
+  if (type == LADY_BOOL) {
+    delete_data_safe();
+    data = new std::byte[0];
+    data[0] =
+        flag ? static_cast<std::byte>(0xff) : static_cast<std::byte>(0x00);
+  } else {
+    throw;
+  }
+}
 std::string LadyValue::get_to_str() {
   if (type == LADY_STRING) {
     char *c = new char[data_length];
@@ -83,20 +113,14 @@ std::string LadyValue::get_to_str() {
     }
     return str;
   }
-  return "";
-}
-void LadyValue::set_str(std::string str) {
-  if (type == LADY_STRING) {
-    delete_data_safe();
-    const char *c = str.c_str();
-    data_length = strlen(c);
-    data = new std::byte[data_length];
-    for (size_t i = 0; i < data_length; i++) {
-      data[i] = static_cast<std::byte>(c[i]);
+  if (type == LADY_BOOL) {
+    if (get_bool()) {
+      return "true";
+    } else {
+      return "false";
     }
-  } else {
-    throw;
   }
+  return "";
 }
 
 LadyObject::LadyObject(LadyObjectType type) : type(type) {

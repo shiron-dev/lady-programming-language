@@ -42,6 +42,8 @@ std::string Parser::get_str_from_node_type(NodeType type) {
       return "number-literal";
     case STRING_LITERAL:
       return "string-literal";
+    case BOOL_LITERAL:
+      return "bool-literal";
     case CONSTANT:
       return "constant";
     case PARAMETER_TYPE_LIST:
