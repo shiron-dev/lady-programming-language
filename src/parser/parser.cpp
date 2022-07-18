@@ -61,7 +61,7 @@ Node* Parser::translation_unit() {
   }
   return node;
 }
-Node* Parser::node_parse() { return directDeclarator(); }
+Node* Parser::node_parse() { return direct_declarator(); }
 
 Node* Parser::constant_expr() { return equality_expression(); }
 Node* Parser::equality_expression() {
@@ -181,13 +181,13 @@ Node* Parser::primary_expr() {
   std::cout << "NO ANY TOKEN" << std::endl;
   return nullptr;
 }
-Node* Parser::directDeclarator() {
+Node* Parser::direct_declarator() {
   if (tokenizer.consume(Tokenizer::ANY_TOKEN)) {
     if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
       Node* node = new Node();
       node->token = tokenizer.get_token_at_by_current(-2);
       node->type = DIRECT_DECLARATOR;
-      Node* param_node = paramTypeList();
+      Node* param_node = param_type_list();
       // param_node->token = tokenizer.get_last_token();
       node->children.push_back(param_node);
       if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
@@ -200,18 +200,18 @@ Node* Parser::directDeclarator() {
   }
   return constant_expr();
 }
-Node* Parser::paramTypeList() {
+Node* Parser::param_type_list() {
   Node* node = new Node();
   node->type = PARAMETER_TYPE_LIST;
   while (true) {
-    Node* param = paramDeclaration();
+    Node* param = param_declaration();
     node->children.push_back(param);
     if (!tokenizer.consume(Tokenizer::COMMA_OP_TOKEN)) {
       return node;
     }
   }
 }
-Node* Parser::paramDeclaration() {
+Node* Parser::param_declaration() {
   Node* node = new Node();
   node->type = PARAMETER_DECLARATION;
   node->children.push_back(constant_expr());
