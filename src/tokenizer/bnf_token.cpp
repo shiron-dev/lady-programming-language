@@ -19,9 +19,18 @@ std::string get_operator_from_type(TokenType op_type) {
       return ",";
     case DOUBLE_QUOTE_OP_TOKEN:
       return "\"";
+    case EQ_OP_TOKEN:
+      return "=";
+    case LT_OP_TOKEN:
+      return "<";
+    case GT_OP_TOKEN:
+      return ">";
+    case EX_OP_TOKEN:
+      return "!";
     case SPACE_TOKEN:
       return " ";
     case NEW_LINE_TOKEN:
+    case ANY_TOKEN:
     default:
       return "";
   }

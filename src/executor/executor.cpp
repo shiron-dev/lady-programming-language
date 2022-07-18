@@ -18,6 +18,12 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
       return run_expr(node);
     }
   }
+  if (type == Parser::EQUALITY_EXPRESSION ||
+      type == Parser::RELATIONAL_EXPRESSION) {
+    if (node->is_lr) {
+      return run_logical_expr(node);
+    }
+  }
   if (type == Parser::PRIMARY_EXPRESSION) {
     return primary_node_to_obj(node);
   }
@@ -70,11 +76,51 @@ LadyObject* Executor::run_expr(Parser::Node* node) {
                                 r_value->get_value()->get_num());
       break;
     default:
-      ret->get_value()->set_num(-1);
+      throw;
       break;
   }
   delete l_value;
   delete r_value;
+  return ret;
+}
+LadyObject* Executor::run_logical_expr(Parser::Node* node) {
+  LadyObject* ret = new LadyObject(Lady::LADY_VALUE);
+  ret->get_value()->set_type(Lady::LADY_BOOL);
+  LadyObject* l_value = node_runner(node->children[0]);
+  LadyObject* r_value = node_runner(node->children[1]);
+  switch (node->type) {
+    case Parser::EQUALITY_EXPRESSION:
+      if (node->token.op == "==") {
+        ret->get_value()->set_bool(l_value->get_value()->get_num() ==
+                                   r_value->get_value()->get_num());
+      } else if (node->token.op == "!=") {
+        ret->get_value()->set_bool(l_value->get_value()->get_num() !=
+                                   r_value->get_value()->get_num());
+      } else {
+        throw;
+      }
+      break;
+    case Parser::RELATIONAL_EXPRESSION:
+      if (node->token.op == "<") {
+        ret->get_value()->set_bool(l_value->get_value()->get_num() <
+                                   r_value->get_value()->get_num());
+      } else if (node->token.op == "<=") {
+        ret->get_value()->set_bool(l_value->get_value()->get_num() <=
+                                   r_value->get_value()->get_num());
+      } else if (node->token.op == ">") {
+        ret->get_value()->set_bool(l_value->get_value()->get_num() >
+                                   r_value->get_value()->get_num());
+      } else if (node->token.op == ">=") {
+        ret->get_value()->set_bool(l_value->get_value()->get_num() >=
+                                   r_value->get_value()->get_num());
+      } else {
+        throw;
+      }
+      break;
+    default:
+      throw;
+      break;
+  }
   return ret;
 }
 LadyObject* Executor::run_func(Parser::Node* node) {

@@ -17,10 +17,13 @@ class Parser {
   Tokenizer::Tokenizer tokenizer;
   Node* create_node_by_lr(NodeType type, Node* left, Node* right);
   Node* node_parse();
-  Node* translationUnit();
-  Node* expr();
-  Node* mul();
-  Node* primary();
+  Node* translation_unit();
+  Node* constant_expr();
+  Node* equality_expression();
+  Node* relational_expression();
+  Node* add_expr();
+  Node* mul_expr();
+  Node* primary_expr();
   Node* directDeclarator();
   Node* paramTypeList();
   Node* paramDeclaration();

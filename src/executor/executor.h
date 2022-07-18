@@ -15,6 +15,7 @@ class Executor {
  private:
   LadyObject* node_runner(Parser::Node* node);
   LadyObject* run_expr(Parser::Node* node);
+  LadyObject* run_logical_expr(Parser::Node* node);
   LadyObject* run_func(Parser::Node* node);
   LadyObject* primary_node_to_obj(Parser::Node* node);
 

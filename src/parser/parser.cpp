@@ -36,7 +36,7 @@ void print_node(Node* parent_node, int deep) {
 
 Parser::Parser(Tokenizer::Tokenizer tokenizer) : tokenizer(tokenizer) {}
 
-Node* Parser::get_parse_node() { return translationUnit(); }
+Node* Parser::get_parse_node() { return translation_unit(); }
 
 Node* Parser::create_node_by_lr(NodeType type, Node* left, Node* right) {
   Node* node = new Node(type);
@@ -50,7 +50,7 @@ Node* Parser::create_node_by_lr(NodeType type, Node* left, Node* right) {
   return node;
 }
 
-Node* Parser::translationUnit() {
+Node* Parser::translation_unit() {
   Node* node = new Node();
   node->type = TRANSLATION_UNIT;
   while (true) {
@@ -63,8 +63,52 @@ Node* Parser::translationUnit() {
 }
 Node* Parser::node_parse() { return directDeclarator(); }
 
-Node* Parser::expr() {
-  Node* node = mul();
+Node* Parser::constant_expr() { return equality_expression(); }
+Node* Parser::equality_expression() {
+  Node* node = relational_expression();
+  while (true) {
+    if (node == nullptr) {
+      return node;
+    }
+    if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN) ||
+        tokenizer.consume(Tokenizer::EX_OP_TOKEN)) {
+      printf("EX:%s:\n", tokenizer.get_last_token().op.c_str());
+      if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN)) {
+        Tokenizer::TokenObj token = tokenizer.get_token_at_by_current(-2);
+        token.op += tokenizer.get_last_token().op;
+        node = create_node_by_lr(EQUALITY_EXPRESSION, node,
+                                 relational_expression());
+        printf("%s\n", token.op.c_str());
+        node->token = token;
+        continue;
+      } else {
+        tokenizer.token_it_back();
+      }
+    }
+    return node;
+  }
+}
+Node* Parser::relational_expression() {
+  Node* node = add_expr();
+  while (true) {
+    if (node == nullptr) {
+      return node;
+    }
+    if (tokenizer.consume(Tokenizer::LT_OP_TOKEN) ||
+        tokenizer.consume(Tokenizer::GT_OP_TOKEN)) {
+      Tokenizer::TokenObj token = tokenizer.get_last_token();
+      if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN)) {
+        token.op += tokenizer.get_last_token().op;
+      }
+      node = create_node_by_lr(RELATIONAL_EXPRESSION, node, add_expr());
+      node->token = token;
+      continue;
+    }
+    return node;
+  }
+}
+Node* Parser::add_expr() {
+  Node* node = mul_expr();
   while (true) {
     if (node == nullptr) {
       return node;
@@ -72,15 +116,15 @@ Node* Parser::expr() {
     if (tokenizer.consume(Tokenizer::ADD_OP_TOKEN) ||
         tokenizer.consume(Tokenizer::SUB_OP_TOKEN)) {
       Tokenizer::TokenObj token = tokenizer.get_last_token();
-      node = create_node_by_lr(CONSTANT_EXPRESSION, node, mul());
+      node = create_node_by_lr(ADDITIVE_EXPRESSION, node, mul_expr());
       node->token = token;
     } else {
       return node;
     }
   }
 }
-Node* Parser::mul() {
-  Node* node = primary();
+Node* Parser::mul_expr() {
+  Node* node = primary_expr();
   while (true) {
     if (node == nullptr) {
       return node;
@@ -88,19 +132,19 @@ Node* Parser::mul() {
     if (tokenizer.consume(Tokenizer::MUL_OP_TOKEN) ||
         tokenizer.consume(Tokenizer::DIV_OP_TOKEN)) {
       Tokenizer::TokenObj token = tokenizer.get_last_token();
-      node = create_node_by_lr(MULTIPLICATIVE_EXPRESSION, node, primary());
+      node = create_node_by_lr(MULTIPLICATIVE_EXPRESSION, node, primary_expr());
       node->token = token;
     } else {
       return node;
     }
   }
 }
-Node* Parser::primary() {
+Node* Parser::primary_expr() {
   if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
     Node* node = new Node();
     node->type = PRIMARY_EXPRESSION;
     node->token = tokenizer.get_last_token();
-    node->children.push_back(expr());
+    node->children.push_back(constant_expr());
     if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
       std::cout << "NO BRACKETS ERROR" << std::endl;
     }
@@ -154,7 +198,7 @@ Node* Parser::directDeclarator() {
       tokenizer.token_it_back();
     }
   }
-  return expr();
+  return constant_expr();
 }
 Node* Parser::paramTypeList() {
   Node* node = new Node();
@@ -170,7 +214,7 @@ Node* Parser::paramTypeList() {
 Node* Parser::paramDeclaration() {
   Node* node = new Node();
   node->type = PARAMETER_DECLARATION;
-  node->children.push_back(node_parse());
+  node->children.push_back(constant_expr());
   return node;
 }
 
