@@ -19,6 +19,8 @@ std::string get_operator_from_type(TokenType op_type) {
       return ",";
     case DOUBLE_QUOTE_OP_TOKEN:
       return "\"";
+    case VARIABLE_OP_TOKEN:
+      return "var";
     case EQ_OP_TOKEN:
       return "=";
     case LT_OP_TOKEN:

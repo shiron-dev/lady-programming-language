@@ -45,16 +45,15 @@ class LadyObject {
  private:
   LadyObjectType type;
   std::string name;
-  LadyObject* parent = nullptr;
   LadyValue* value = nullptr;
   LadyFuncObject* func = nullptr;
 
  public:
   explicit LadyObject(LadyObjectType type);
+  LadyObject(const LadyObject& obj);
   ~LadyObject();
   std::vector<LadyObject*> children;
   LadyObjectType get_type();
-  LadyObject* get_parent();
   LadyValue* get_value();
   LadyFuncObject* get_func();
 };

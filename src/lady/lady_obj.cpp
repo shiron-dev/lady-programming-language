@@ -138,6 +138,14 @@ LadyObject::LadyObject(LadyObjectType type) : type(type) {
       break;
   }
 }
+LadyObject::LadyObject(const LadyObject &obj) : type(obj.type), name(obj.name) {
+  if (obj.value != nullptr) {
+    value = new LadyValue(*obj.value);
+  }
+  if (obj.func != nullptr) {
+    func = new LadyFuncObject(*obj.func);
+  }
+}
 LadyObject::~LadyObject() {
   if (value != nullptr) {
     delete value;
@@ -150,7 +158,6 @@ LadyObject::~LadyObject() {
   }
 }
 LadyObjectType LadyObject::get_type() { return type; }
-LadyObject *LadyObject::get_parent() { return parent; }
 LadyValue *LadyObject::get_value() { return value; }
 LadyFuncObject *LadyObject::get_func() { return func; }
 

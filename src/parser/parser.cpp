@@ -181,6 +181,23 @@ Node* Parser::primary_expr() {
   std::cout << "NO ANY TOKEN" << std::endl;
   return nullptr;
 }
+Node* Parser::assignment_expression() {
+  if (!tokenizer.consume(Tokenizer::ANY_TOKEN)) {
+    throw;
+  }
+
+  if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN)) {
+    Node* var_node = new Node(VARIABLE_IDENTIFIER);
+    var_node->token = tokenizer.get_token_at_by_current(-2);
+    Node* node =
+        create_node_by_lr(ASSIGNMENT_EXPRESSION, var_node, constant_expr());
+    return node;
+  } else {
+    Node* node = new Node(VARIABLE_IDENTIFIER);
+    node->token = tokenizer.get_last_token();
+    return node;
+  }
+}
 Node* Parser::direct_declarator() {
   if (tokenizer.consume(Tokenizer::ANY_TOKEN)) {
     if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
@@ -198,7 +215,7 @@ Node* Parser::direct_declarator() {
       tokenizer.token_it_back();
     }
   }
-  return constant_expr();
+  return declaration();
 }
 Node* Parser::param_type_list() {
   Node* node = new Node();
@@ -216,6 +233,15 @@ Node* Parser::param_declaration() {
   node->type = PARAMETER_DECLARATION;
   node->children.push_back(constant_expr());
   return node;
+}
+Node* Parser::declaration() {
+  if (tokenizer.consume(Tokenizer::VARIABLE_OP_TOKEN)) {
+    Node* node = new Node(DECLARATION);
+    node->token = tokenizer.get_last_token();
+    node->children.push_back(assignment_expression());
+    return node;
+  }
+  return constant_expr();
 }
 
 }  // namespace Parser

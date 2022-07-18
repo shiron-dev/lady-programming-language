@@ -1,10 +1,16 @@
 #include "executor.h"
 
+#include <string>
+#include <utility>
+
 #include "../lady/builtin/builtin_func.h"
 
 #define BOOL_TRUE_LITERAL_OP "true"
 
 namespace Executor {
+
+Executor::Executor() { namespaceStack.push(Lady::NameSpaceObj()); }
+Executor::~Executor() {}
 void Executor::run_ast(Parser::Node* ast_node) {
   LadyObject* obj = node_runner(ast_node);
   delete obj;
@@ -50,6 +56,9 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
       last_obj = node_runner(c_node);
     }
     return last_obj;
+  }
+  if (type == Parser::DECLARATION) {
+    return declaration(node);
   }
   return nullptr;
 }
@@ -161,6 +170,41 @@ LadyObject* Executor::primary_node_to_obj(Parser::Node* node) {
   } else {
     return node_runner(node->children[0]);
   }
+}
+
+LadyObject* Executor::declaration(Parser::Node* node) {
+  std::string var_name = "";
+  if (node->children[0]->type == Parser::ASSIGNMENT_EXPRESSION) {
+    var_name = node->children[0]->children[0]->token.op;
+  } else {
+    var_name = node->children[0]->token.op;
+  }
+  if (namespaceStack.top().obj_list.count(var_name) != 0) {
+    throw;
+  }
+  LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
+  namespaceStack.top().obj_list[var_name] = obj;
+  if (node->children[0]->type == Parser::ASSIGNMENT_EXPRESSION) {
+    delete obj;
+    obj = assign_var(node->children[0]);
+    namespaceStack.top().obj_list[var_name] = obj;
+    return new LadyObject(*obj);
+  } else {
+    return new LadyObject(*obj);
+  }
+}
+
+LadyObject* Executor::assign_var(Parser::Node* node) {
+  if (node->children[0]->type != Parser::VARIABLE_IDENTIFIER) {
+    throw;
+  }
+  std::string var_name = node->children[0]->token.op;
+  if (namespaceStack.top().obj_list.count(var_name) == 0) {
+    throw;
+  }
+  LadyObject* obj = node_runner(node->children[1]);
+  namespaceStack.top().obj_list[var_name] = obj;
+  return new LadyObject(*obj);
 }
 
 }  // namespace Executor

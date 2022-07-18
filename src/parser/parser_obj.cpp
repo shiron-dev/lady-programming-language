@@ -50,6 +50,12 @@ std::string Parser::get_str_from_node_type(NodeType type) {
       return "parameter-type-list";
     case PARAMETER_DECLARATION:
       return "parameter-declaration";
+    case DECLARATION:
+      return "declaration";
+    case VARIABLE_IDENTIFIER:
+      return "variable-identifier";
+    case ASSIGNMENT_EXPRESSION:
+      return "assignment-expression";
     default:
       return "unknown";
   }

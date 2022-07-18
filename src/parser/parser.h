@@ -24,9 +24,12 @@ class Parser {
   Node* add_expr();
   Node* mul_expr();
   Node* primary_expr();
+  Node* assignment_expression();
   Node* direct_declarator();
   Node* param_type_list();
   Node* param_declaration();
+  Node* declaration();
+  Node* init_declarator();
 
  public:
   explicit Parser(Tokenizer::Tokenizer tokenizer);
