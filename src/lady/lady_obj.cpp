@@ -6,6 +6,7 @@ namespace Lady {
 LadyValue::LadyValue(LadyValueType type, bool is_constant) {
   this->is_constant = is_constant;
   this->type = type;
+  data_length = 0;
 }
 LadyValue::LadyValue(const LadyValue &value)
     : data(value.data), data_length(value.data_length), type(value.type) {
@@ -13,7 +14,9 @@ LadyValue::LadyValue(const LadyValue &value)
 }
 LadyValue::~LadyValue() {
   if (!is_copy) {
-    delete data;
+    if (data_length != 0) {
+      delete data;
+    }
   }
 }
 void LadyValue::delete_data_safe() {

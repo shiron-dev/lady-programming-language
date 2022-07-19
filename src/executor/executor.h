@@ -23,6 +23,7 @@ class Executor {
   LadyObject* primary_node_to_obj(Parser::Node* node);
   LadyObject* declaration(Parser::Node* node);
   LadyObject* assign_var(Parser::Node* node);
+  LadyObject* get_var(Parser::Node* node);
 
  public:
   Executor();

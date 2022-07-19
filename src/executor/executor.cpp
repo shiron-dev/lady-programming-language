@@ -63,6 +63,9 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
   if (type == Parser::ASSIGNMENT_EXPRESSION) {
     return assign_var(node);
   }
+  if (type == Parser::VARIABLE_IDENTIFIER) {
+    return get_var(node);
+  }
   return nullptr;
 }
 LadyObject* Executor::run_expr(Parser::Node* node) {
@@ -188,8 +191,8 @@ LadyObject* Executor::declaration(Parser::Node* node) {
   LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
   namespaceStack.top().obj_list[var_name] = obj;
   if (node->children[0]->type == Parser::ASSIGNMENT_EXPRESSION) {
-    delete obj;
-    return assign_var(node->children[0]);
+    LadyObject* ret = assign_var(node->children[0]);
+    return ret;
   } else {
     return new LadyObject(*obj);
   }
@@ -203,9 +206,15 @@ LadyObject* Executor::assign_var(Parser::Node* node) {
   if (namespaceStack.top().obj_list.count(var_name) == 0) {
     throw;
   }
+  delete namespaceStack.top().obj_list[var_name];
   LadyObject* obj = node_runner(node->children[1]);
   namespaceStack.top().obj_list[var_name] = obj;
   return new LadyObject(*obj);
 }
-
+LadyObject* Executor::get_var(Parser::Node* node) {
+  if (namespaceStack.top().obj_list.count(node->token.op) == 0) {
+    throw;
+  }
+  return new LadyObject(*namespaceStack.top().obj_list[node->token.op]);
+}
 }  // namespace Executor
