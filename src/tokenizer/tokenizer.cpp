@@ -6,11 +6,13 @@ namespace Tokenizer {
 Tokenizer::Tokenizer(std::string code_str, std::string file_name)
     : code_str(code_str), file_name(file_name) {
   split_token();
-
-  for (TokenObj token : token_vector) {
-    std::cout << get_operator_from_type(token.type) << "<:::::::::>" << token.op
-              << std::endl;
-  }
+  /*
+    for (TokenObj token : token_vector) {
+      std::cout << get_operator_from_type(token.type) << "<:::::::::>" <<
+    token.op
+                << std::endl;
+    }
+    */
 }
 
 void Tokenizer::split_code_by_token_type(TokenType t_type) {

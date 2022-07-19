@@ -23,6 +23,7 @@ class Parser {
   Node* relational_expression();
   Node* add_expr();
   Node* mul_expr();
+  Node* postfix_expr();
   Node* primary_expr();
   Node* assignment_expression();
   Node* direct_declarator();

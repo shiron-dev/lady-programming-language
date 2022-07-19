@@ -3,6 +3,8 @@
 #include <cstring>
 #include <iostream>
 
+#include "../common/utility.h"
+
 #define BOOL_TRUE_LITERAL_OP "true"
 #define BOOL_FALSE_LITERAL_OP "false"
 
@@ -72,7 +74,6 @@ Node* Parser::equality_expression() {
     }
     if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN) ||
         tokenizer.consume(Tokenizer::EX_OP_TOKEN)) {
-      printf("EX:%s:\n", tokenizer.get_last_token().op.c_str());
       if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN)) {
         Tokenizer::TokenObj token = tokenizer.get_token_at_by_current(-2);
         token.op += tokenizer.get_last_token().op;
@@ -124,7 +125,7 @@ Node* Parser::add_expr() {
   }
 }
 Node* Parser::mul_expr() {
-  Node* node = primary_expr();
+  Node* node = postfix_expr();
   while (true) {
     if (node == nullptr) {
       return node;
@@ -132,13 +133,14 @@ Node* Parser::mul_expr() {
     if (tokenizer.consume(Tokenizer::MUL_OP_TOKEN) ||
         tokenizer.consume(Tokenizer::DIV_OP_TOKEN)) {
       Tokenizer::TokenObj token = tokenizer.get_last_token();
-      node = create_node_by_lr(MULTIPLICATIVE_EXPRESSION, node, primary_expr());
+      node = create_node_by_lr(MULTIPLICATIVE_EXPRESSION, node, postfix_expr());
       node->token = token;
     } else {
       return node;
     }
   }
 }
+Node* Parser::postfix_expr() { return primary_expr(); }
 Node* Parser::primary_expr() {
   if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
     Node* node = new Node();
@@ -172,14 +174,18 @@ Node* Parser::primary_expr() {
     Tokenizer::TokenObj token = tokenizer.get_last_token();
     if (token.op == BOOL_TRUE_LITERAL_OP || token.op == BOOL_FALSE_LITERAL_OP) {
       node->children[0]->type = BOOL_LITERAL;
-    } else {
+    } else if (utility::is_num(token.op)) {
       node->children[0]->type = NUMBER_LITERAL;
+    } else {
+      delete node;
+      tokenizer.token_it_back();
+      return assignment_expression();
     }
     node->children[0]->token = token;
     return node;
   }
   std::cout << "NO ANY TOKEN" << std::endl;
-  return nullptr;
+  throw;
 }
 Node* Parser::assignment_expression() {
   if (!tokenizer.consume(Tokenizer::ANY_TOKEN)) {
