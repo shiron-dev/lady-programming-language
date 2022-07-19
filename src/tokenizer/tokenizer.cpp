@@ -148,7 +148,11 @@ bool Tokenizer::while_token_before(TokenType type) {
 }
 
 TokenObj Tokenizer::get_last_token() {
-  return token_vector[current_token_it - 1];
+  size_t i = 0;
+  while (token_vector[current_token_it - 1 - i].type == SPACE_TOKEN) {
+    i++;
+  }
+  return token_vector[current_token_it - 1 - i];
 }
 TokenObj Tokenizer::get_token_at_by_current(size_t it) {
   size_t c = 0;
@@ -166,6 +170,11 @@ TokenObj Tokenizer::get_token_at_by_current(size_t it) {
   return token_vector[current_token_it + i];
 }
 
-void Tokenizer::token_it_back() { current_token_it--; }
+void Tokenizer::token_it_back() {
+  current_token_it--;
+  while (token_vector[current_token_it].type == SPACE_TOKEN) {
+    current_token_it--;
+  }
+}
 
 }  // namespace Tokenizer
