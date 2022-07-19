@@ -93,10 +93,11 @@ void LadyValue::set_bool(bool flag) {
 }
 std::string LadyValue::get_to_str() {
   if (type == LADY_STRING) {
-    char *c = new char[data_length];
+    char *c = new char[data_length + 1];
     for (size_t i = 0; i < data_length; i++) {
       c[i] = static_cast<char>(data[i]);
     }
+    c[data_length] = '\0';
     return std::string(c);
   }
   if (type == LADY_NUM) {
