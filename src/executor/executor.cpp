@@ -206,8 +206,8 @@ LadyObject* Executor::assign_var(Parser::Node* node) {
   if (namespaceStack.top().obj_list.count(var_name) == 0) {
     throw;
   }
-  delete namespaceStack.top().obj_list[var_name];
   LadyObject* obj = node_runner(node->children[1]);
+  delete namespaceStack.top().obj_list[var_name];
   namespaceStack.top().obj_list[var_name] = obj;
   return new LadyObject(*obj);
 }
@@ -215,6 +215,7 @@ LadyObject* Executor::get_var(Parser::Node* node) {
   if (namespaceStack.top().obj_list.count(node->token.op) == 0) {
     throw;
   }
-  return new LadyObject(*namespaceStack.top().obj_list[node->token.op]);
+  LadyObject* obj = namespaceStack.top().obj_list[node->token.op];
+  return new LadyObject(*obj);
 }
 }  // namespace Executor

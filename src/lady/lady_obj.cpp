@@ -8,15 +8,29 @@ LadyValue::LadyValue(LadyValueType type, bool is_constant) {
   this->type = type;
   data_length = 0;
 }
-LadyValue::LadyValue(const LadyValue &value)
-    : data(value.data), data_length(value.data_length), type(value.type) {
-  is_copy = true;
+LadyValue::LadyValue(const LadyValue &value) {
+  this->type = value.type;
+  if (value.data_length != 0) {
+    switch (this->type) {
+      case LADY_NUM:
+        this->set_num(value.get_num());
+        break;
+      case LADY_BOOL:
+        this->set_bool(value.get_bool());
+        break;
+      case LADY_STRING:
+        this->set_str(value.get_to_str());
+
+      default:
+        break;
+    }
+  }
+  // is_copy = true;
 }
 LadyValue::~LadyValue() {
-  if (!is_copy) {
-    if (data_length != 0) {
-      delete data;
-    }
+  // if (!is_copy) {
+  if (data_length != 0) {
+    delete data;
   }
 }
 void LadyValue::delete_data_safe() {
@@ -26,10 +40,9 @@ void LadyValue::delete_data_safe() {
   }
 }
 void LadyValue::set_type(LadyValueType type) { this->type = type; }
-LadyValueType LadyValue::get_type() { return type; }
-double LadyValue::get_num() {
+LadyValueType LadyValue::get_type() const { return type; }
+double LadyValue::get_num() const {
   if (type == LADY_NUM && data_length >= 1) {
-    // TODO(s): 255以上、マイナスに対応
     union {
       double d;
       std::byte c[8];
@@ -37,14 +50,12 @@ double LadyValue::get_num() {
     memcpy(u_data.c, data, sizeof(u_data.c));
     return u_data.d;
   } else {
-    // TODO(s): エラ
-    return -1;
+    throw;
   }
 }
 void LadyValue::set_num(double num) {
   if (is_locked) {
-    // TODO(s): エラー
-    return;
+    throw;
   }
   if (type == LADY_NUM) {
     delete_data_safe();
@@ -57,8 +68,7 @@ void LadyValue::set_num(double num) {
     memcpy(data, u_num.c, sizeof(u_num));
     data_length = sizeof data;
   } else {
-    // TODO(s): エラー
-    return;
+    throw;
   }
   if (is_constant) {
     is_locked = true;
@@ -77,7 +87,7 @@ void LadyValue::set_str(std::string str) {
     throw;
   }
 }
-bool LadyValue::get_bool() {
+bool LadyValue::get_bool() const {
   if (type == LADY_BOOL) {
     return data[0] == static_cast<std::byte>(0xff);
   } else {
@@ -94,7 +104,7 @@ void LadyValue::set_bool(bool flag) {
     throw;
   }
 }
-std::string LadyValue::get_to_str() {
+std::string LadyValue::get_to_str() const {
   if (type == LADY_STRING) {
     char *c = new char[data_length + 1];
     for (size_t i = 0; i < data_length; i++) {
@@ -127,8 +137,9 @@ std::string LadyValue::get_to_str() {
   return "";
 }
 
-LadyObject::LadyObject(LadyObjectType type) : type(type) {
-  switch (type) {
+LadyObject::LadyObject(LadyObjectType type) {
+  this->type = type;
+  switch (this->type) {
     case LADY_VALUE:
       value = new LadyValue();
       break;
@@ -142,12 +153,14 @@ LadyObject::LadyObject(LadyObjectType type) : type(type) {
       break;
   }
 }
-LadyObject::LadyObject(const LadyObject &obj) : type(obj.type), name(obj.name) {
+LadyObject::LadyObject(const LadyObject &obj) {
+  this->type = obj.type;
+  this->name = obj.name;
   if (obj.value != nullptr) {
-    value = new LadyValue(*obj.value);
+    this->value = new LadyValue(*obj.value);
   }
   if (obj.func != nullptr) {
-    func = new LadyFuncObject(*obj.func);
+    this->func = new LadyFuncObject(*obj.func);
   }
 }
 LadyObject::~LadyObject() {

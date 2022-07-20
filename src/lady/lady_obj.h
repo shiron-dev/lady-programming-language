@@ -14,7 +14,7 @@ class LadyValue {
   size_t data_length = 0;
   LadyValueType type = LADY_ANY_TYPE;
   std::string type_ex = "";
-  bool is_copy = false;
+  // bool is_copy = false;
   bool is_constant = false;
   bool is_locked = false;
   void delete_data_safe();
@@ -25,12 +25,12 @@ class LadyValue {
   LadyValue(const LadyValue& value);
   ~LadyValue();
   void set_type(LadyValueType type);
-  LadyValueType get_type();
-  double get_num();
+  LadyValueType get_type() const;
+  double get_num() const;
   void set_num(double num);
-  std::string get_to_str();
+  std::string get_to_str() const;
   void set_str(std::string str);
-  bool get_bool();
+  bool get_bool() const;
   void set_bool(bool flag);
 };
 

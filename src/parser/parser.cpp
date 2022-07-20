@@ -79,7 +79,6 @@ Node* Parser::equality_expression() {
         token.op += tokenizer.get_last_token().op;
         node = create_node_by_lr(EQUALITY_EXPRESSION, node,
                                  relational_expression());
-        printf("%s\n", token.op.c_str());
         node->token = token;
         continue;
       } else {
