@@ -56,6 +56,8 @@ Node* Parser::translation_unit() {
   Node* node = new Node();
   node->type = TRANSLATION_UNIT;
   while (true) {
+    while (tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
+    }
     node->children.push_back(node_parse());
     if (!tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
       break;
