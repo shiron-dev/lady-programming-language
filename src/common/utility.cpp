@@ -5,7 +5,7 @@ bool is_num(std::string str) {
   if (str == "") {
     return false;
   }
-  for (int i = 0; i < str.length(); i++) {
+  for (size_t i = 0; i < str.length(); i++) {
     if ('0' <= str[i] && str[i] <= '9') {
       continue;
     }
