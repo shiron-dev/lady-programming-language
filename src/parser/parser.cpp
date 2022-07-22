@@ -163,7 +163,7 @@ Node* Parser::primary_expr() {
     str_node->token = tokenizer.get_last_token();
     str_node->token.op = "";
     while (tokenizer.while_token_before(Tokenizer::DOUBLE_QUOTE_OP_TOKEN)) {
-      str_node->token.op += tokenizer.get_last_token().op;
+      str_node->token.op += tokenizer.get_last_token(true).op;
     }
     tokenizer.consume(Tokenizer::DOUBLE_QUOTE_OP_TOKEN);
     return node;

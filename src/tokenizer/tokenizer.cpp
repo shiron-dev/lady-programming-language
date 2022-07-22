@@ -147,10 +147,12 @@ bool Tokenizer::while_token_before(TokenType type) {
   return true;
 }
 
-TokenObj Tokenizer::get_last_token() {
+TokenObj Tokenizer::get_last_token(bool can_space) {
   size_t i = 0;
-  while (token_vector[current_token_it - 1 - i].type == SPACE_TOKEN) {
-    i++;
+  if (!can_space) {
+    while (token_vector[current_token_it - 1 - i].type == SPACE_TOKEN) {
+      i++;
+    }
   }
   return token_vector[current_token_it - 1 - i];
 }

@@ -34,7 +34,7 @@ class Tokenizer {
   void split_token();
   bool consume(TokenType type);
   bool while_token_before(TokenType type);
-  TokenObj get_last_token();
+  TokenObj get_last_token(bool can_space = false);
   TokenObj get_token_at_by_current(size_t it);
   void token_it_back();
 };
