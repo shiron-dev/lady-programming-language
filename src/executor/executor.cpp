@@ -9,7 +9,7 @@
 
 namespace Executor {
 
-Executor::Executor() { namespaceStack.push(Lady::NameSpaceObj()); }
+Executor::Executor() { scope_obj_stack.push(Lady::ScopeObj()); }
 Executor::~Executor() {}
 void Executor::run_ast(Parser::Node* ast_node) {
   LadyObject* obj = node_runner(ast_node);
@@ -185,11 +185,11 @@ LadyObject* Executor::declaration(Parser::Node* node) {
   } else {
     var_name = node->children[0]->token.op;
   }
-  if (namespaceStack.top().obj_list.count(var_name) != 0) {
+  if (scope_obj_stack.top().local_obj_list.count(var_name) != 0) {
     throw;
   }
   LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
-  namespaceStack.top().obj_list[var_name] = obj;
+  scope_obj_stack.top().local_obj_list[var_name] = obj;
   if (node->children[0]->type == Parser::ASSIGNMENT_EXPRESSION) {
     LadyObject* ret = assign_var(node->children[0]);
     return ret;
@@ -203,19 +203,19 @@ LadyObject* Executor::assign_var(Parser::Node* node) {
     throw;
   }
   std::string var_name = node->children[0]->token.op;
-  if (namespaceStack.top().obj_list.count(var_name) == 0) {
+  if (scope_obj_stack.top().local_obj_list.count(var_name) == 0) {
     throw;
   }
   LadyObject* obj = node_runner(node->children[1]);
-  delete namespaceStack.top().obj_list[var_name];
-  namespaceStack.top().obj_list[var_name] = obj;
+  delete scope_obj_stack.top().local_obj_list[var_name];
+  scope_obj_stack.top().local_obj_list[var_name] = obj;
   return new LadyObject(*obj);
 }
 LadyObject* Executor::get_var(Parser::Node* node) {
-  if (namespaceStack.top().obj_list.count(node->token.op) == 0) {
+  if (scope_obj_stack.top().local_obj_list.count(node->token.op) == 0) {
     throw;
   }
-  LadyObject* obj = namespaceStack.top().obj_list[node->token.op];
+  LadyObject* obj = scope_obj_stack.top().local_obj_list[node->token.op];
   return new LadyObject(*obj);
 }
 }  // namespace Executor

@@ -5,7 +5,7 @@
 #include <stack>
 
 #include "../lady/lady_obj.h"
-#include "../lady/namespace.h"
+#include "../lady/scope_obj.h"
 #include "../parser/parser_obj.h"
 
 using Lady::LadyObject;
@@ -15,7 +15,7 @@ namespace Executor {
 
 class Executor {
  private:
-  std::stack<Lady::NameSpaceObj> namespaceStack;
+  std::stack<Lady::ScopeObj> scope_obj_stack;
   LadyObject* node_runner(Parser::Node* node);
   LadyObject* run_expr(Parser::Node* node);
   LadyObject* run_logical_expr(Parser::Node* node);
