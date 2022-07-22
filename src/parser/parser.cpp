@@ -9,28 +9,27 @@
 #define BOOL_FALSE_LITERAL_OP "false"
 
 namespace Parser {
-void print_node(Node* parent_node, int deep) {
+void print_node(Node* current_node, int deep) {
   std::string nest_str = "";
   for (int i = 0; i < deep; i++) {
     nest_str += "|";
   }
-  if (parent_node->children.size() == 0) {
-    printf("%s\t:%s:\t:%s:\t\t%s:%d,%d(%d)\n", nest_str.c_str(),
-           parent_node->token.op.c_str(),
-           get_str_from_node_type(parent_node->type).c_str(),
-           parent_node->token.code_place.file_name.c_str(),
-           parent_node->token.code_place.line_no,
-           parent_node->token.code_place.line_str_no,
-           parent_node->token.indent_no);
-  } else {
-    printf("%s:%s:\t:%s:\t\t%s:%d,%d(%d)\n", nest_str.c_str(),
-           parent_node->token.op.c_str(),
-           get_str_from_node_type(parent_node->type).c_str(),
-           parent_node->token.code_place.file_name.c_str(),
-           parent_node->token.code_place.line_no,
-           parent_node->token.code_place.line_str_no,
-           parent_node->token.indent_no);
-    for (Node* c_node : parent_node->children) {
+  printf("%s", nest_str.c_str());
+  if (current_node->children.size() != 0) {
+    printf("^");
+  }
+  printf("\t%s\t%s", current_node->token.op.c_str(),
+         get_str_from_node_type(current_node->type).c_str());
+  if (current_node->token.code_place.line_no != -1) {
+    printf("\t\t%s:%d:%d\t(%d)",
+           current_node->token.code_place.file_name.c_str(),
+           current_node->token.code_place.line_no,
+           current_node->token.code_place.line_str_no,
+           current_node->token.indent_no);
+  }
+  printf("\n");
+  if (current_node->children.size() != 0) {
+    for (Node* c_node : current_node->children) {
       print_node(c_node, deep + 1);
     }
   }
@@ -42,6 +41,7 @@ Node* Parser::get_parse_node() { return translation_unit(); }
 
 Node* Parser::create_node_by_lr(NodeType type, Node* left, Node* right) {
   Node* node = new Node(type);
+  node->token.code_place = Tokenizer::CodePlace();
   if (left == nullptr || right == nullptr) {
     return nullptr;
   }

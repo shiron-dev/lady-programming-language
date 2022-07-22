@@ -27,23 +27,26 @@ void Tokenizer::split_code_by_token_type(TokenType t_type) {
       if (it == std::string::npos || !(op.length() <= str.length())) {
         break;
       }
+      CodePlace code_place = token.code_place;
+      code_place.line_str_no += it;
       if (str.length() == op.length()) {
         token_vector.push_back(
-            TokenObj{t_type, str, token.indent_no, token.code_place});
+            TokenObj{t_type, str, token.indent_no, code_place});
         str = "";
         break;
       }
       if (it == 0) {
         token_vector.push_back(TokenObj{t_type, str.substr(it, op.length()),
-                                        token.indent_no, token.code_place});
+                                        token.indent_no, code_place});
         str = str.substr(op.length());
       } else {
         token_vector.push_back(TokenObj{token.type, str.substr(0, it),
                                         token.indent_no, token.code_place});
         token_vector.push_back(TokenObj{t_type, str.substr(it, op.length()),
-                                        token.indent_no, token.code_place});
+                                        token.indent_no, code_place});
         str = str.substr(it + op.length());
       }
+      token.code_place.line_str_no = code_place.line_str_no + op.length();
     }
     if (str != "") {
       token_vector.push_back(
@@ -86,6 +89,7 @@ void Tokenizer::pre_split(int line_type) {
       TokenObj{ANY_TOKEN, str, 0, CodePlace{file_name, line_no, 1}});
   if (1 >= token_vector.size() && line_type < 2) {
     pre_split(line_type + 1);
+    return;
   }
 
   // インデント解析

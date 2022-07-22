@@ -9,9 +9,9 @@
 
 namespace Tokenizer {
 struct CodePlace {
-  std::string file_name;
-  int line_no;
-  int line_str_no;
+  std::string file_name = "";
+  int line_no = -1;
+  int line_str_no = 1;
 };
 struct TokenObj {
   TokenType type;
