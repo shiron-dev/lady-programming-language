@@ -3,6 +3,7 @@
 
 #include <stack>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "bnf_token.h"
@@ -24,6 +25,7 @@ class Tokenizer {
  private:
   std::string code_str;
   std::string file_name;
+  std::vector<std::pair<bool, TokenObj>> split_vector;
   std::vector<TokenObj> token_vector;
   size_t current_token_it = 0;
   void split_code_by_token_type(TokenType t_type);

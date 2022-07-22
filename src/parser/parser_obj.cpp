@@ -56,6 +56,8 @@ std::string Parser::get_str_from_node_type(NodeType type) {
       return "variable-identifier";
     case ASSIGNMENT_EXPRESSION:
       return "assignment-expression";
+    case COMMENT:
+      return "comment";
     default:
       return "unknown";
   }

@@ -5,6 +5,7 @@
 
 namespace Tokenizer {
 enum TokenType {
+  COMMENT_OP_TOKEN,
   ADD_OP_TOKEN,
   SUB_OP_TOKEN,
   MUL_OP_TOKEN,

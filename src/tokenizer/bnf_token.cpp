@@ -3,6 +3,8 @@
 namespace Tokenizer {
 std::string get_operator_from_type(TokenType op_type) {
   switch (op_type) {
+    case COMMENT_OP_TOKEN:
+      return "//";
     case ADD_OP_TOKEN:
       return "+";
     case SUB_OP_TOKEN:

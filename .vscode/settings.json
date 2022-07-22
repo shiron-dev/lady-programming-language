@@ -80,6 +80,8 @@
     "variant": "cpp",
     "__functional_base": "cpp",
     "functional": "cpp",
-    "xtree": "cpp"
+    "xtree": "cpp",
+    "fstream": "cpp",
+    "iomanip": "cpp"
   }
 }

@@ -18,39 +18,50 @@ Tokenizer::Tokenizer(std::string code_str, std::string file_name)
 void Tokenizer::split_code_by_token_type(TokenType t_type) {
   std::string op = get_operator_from_type(t_type);
 
-  std::vector<TokenObj> t_vector = token_vector;
-  token_vector.clear();
-  for (TokenObj token : t_vector) {
-    std::string str = token.op;
+  std::vector<std::pair<bool, TokenObj>> s_vector = split_vector;
+  split_vector.clear();
+  for (std::pair<bool, TokenObj> s_token : s_vector) {
+    if (!s_token.first) {
+      split_vector.push_back(s_token);
+      continue;
+    }
+    std::string str = s_token.second.op;
     while (true) {
       size_t it = str.find(op);
       if (it == std::string::npos || !(op.length() <= str.length())) {
         break;
       }
-      CodePlace code_place = token.code_place;
+      CodePlace code_place = s_token.second.code_place;
       code_place.line_str_no += it;
       if (str.length() == op.length()) {
-        token_vector.push_back(
-            TokenObj{t_type, str, token.indent_no, code_place});
+        split_vector.push_back(
+            {false,
+             TokenObj{t_type, str, s_token.second.indent_no, code_place}});
         str = "";
         break;
       }
       if (it == 0) {
-        token_vector.push_back(TokenObj{t_type, str.substr(it, op.length()),
-                                        token.indent_no, code_place});
+        split_vector.push_back(
+            {false, TokenObj{t_type, str.substr(it, op.length()),
+                             s_token.second.indent_no, code_place}});
         str = str.substr(op.length());
       } else {
-        token_vector.push_back(TokenObj{token.type, str.substr(0, it),
-                                        token.indent_no, token.code_place});
-        token_vector.push_back(TokenObj{t_type, str.substr(it, op.length()),
-                                        token.indent_no, code_place});
+        split_vector.push_back(
+            {true,
+             TokenObj{s_token.second.type, str.substr(0, it),
+                      s_token.second.indent_no, s_token.second.code_place}});
+        split_vector.push_back(
+            {false, TokenObj{t_type, str.substr(it, op.length()),
+                             s_token.second.indent_no, code_place}});
         str = str.substr(it + op.length());
       }
-      token.code_place.line_str_no = code_place.line_str_no + op.length();
+      s_token.second.code_place.line_str_no =
+          code_place.line_str_no + op.length();
     }
     if (str != "") {
-      token_vector.push_back(
-          TokenObj{token.type, str, token.indent_no, token.code_place});
+      split_vector.push_back(
+          {true, TokenObj{s_token.second.type, str, s_token.second.indent_no,
+                          s_token.second.code_place}});
     }
   }
 }
@@ -71,7 +82,7 @@ void Tokenizer::pre_split(int line_type) {
 
   std::string str = code_str;
   int line_no = 0;
-  token_vector.clear();
+  split_vector.clear();
   while (true) {
     line_no++;
 
@@ -79,29 +90,31 @@ void Tokenizer::pre_split(int line_type) {
     if (it == std::string::npos) {
       break;
     }
-    token_vector.push_back(TokenObj{ANY_TOKEN, str.substr(0, it), 0,
-                                    CodePlace{file_name, line_no, 1}});
-    token_vector.push_back(TokenObj{NEW_LINE_TOKEN, str.substr(it, op.length()),
-                                    0, CodePlace{file_name, line_no, 1}});
+    split_vector.push_back({true, TokenObj{ANY_TOKEN, str.substr(0, it), 0,
+                                           CodePlace{file_name, line_no, 1}}});
+    split_vector.push_back(
+        {false, TokenObj{NEW_LINE_TOKEN, str.substr(it, op.length()), 0,
+                         CodePlace{file_name, line_no, 1}}});
     str = str.substr(it + op.length());
   }
-  token_vector.push_back(
-      TokenObj{ANY_TOKEN, str, 0, CodePlace{file_name, line_no, 1}});
-  if (1 >= token_vector.size() && line_type < 2) {
+  split_vector.push_back(
+      {true, TokenObj{ANY_TOKEN, str, 0, CodePlace{file_name, line_no, 1}}});
+  if (1 >= split_vector.size() && line_type < 2) {
     pre_split(line_type + 1);
     return;
   }
 
   // インデント解析
-  for (size_t i = 0; i < token_vector.size(); i++) {
+  for (size_t i = 0; i < split_vector.size(); i++) {
     int indent_no = 0;
     size_t j = 0;
-    while (j < token_vector[i].op.length() && token_vector[i].op[j] == ' ') {
+    while (j < split_vector[i].second.op.length() &&
+           split_vector[i].second.op[j] == ' ') {
       indent_no++;
       j++;
     }
-    token_vector[i].indent_no = indent_no;
-    token_vector[i].op = token_vector[i].op.substr(j);
+    split_vector[i].second.indent_no = indent_no;
+    split_vector[i].second.op = split_vector[i].second.op.substr(j);
   }
 }
 
@@ -110,15 +123,16 @@ void Tokenizer::split_token() {
   pre_split();
 
   const TokenType split_token_array[] = {
-      ADD_OP_TOKEN,        SUB_OP_TOKEN,
-      MUL_OP_TOKEN,        DIV_OP_TOKEN,
-      BRACKETS_L_OP_TOKEN, BRACKETS_R_OP_TOKEN,
-      COMMA_OP_TOKEN,      DOUBLE_QUOTE_OP_TOKEN,
-      VARIABLE_OP_TOKEN,   EQ_OP_TOKEN,
-      LT_OP_TOKEN,         GT_OP_TOKEN,
-      EX_OP_TOKEN,         SPACE_TOKEN};
+      COMMENT_OP_TOKEN,    ADD_OP_TOKEN,   SUB_OP_TOKEN,
+      MUL_OP_TOKEN,        DIV_OP_TOKEN,   BRACKETS_L_OP_TOKEN,
+      BRACKETS_R_OP_TOKEN, COMMA_OP_TOKEN, DOUBLE_QUOTE_OP_TOKEN,
+      VARIABLE_OP_TOKEN,   EQ_OP_TOKEN,    LT_OP_TOKEN,
+      GT_OP_TOKEN,         EX_OP_TOKEN,    SPACE_TOKEN};
   for (TokenType t_type : split_token_array) {
     split_code_by_token_type(t_type);
+  }
+  for (std::pair<bool, TokenObj> split_token : split_vector) {
+    token_vector.push_back(split_token.second);
   }
 }
 

@@ -185,6 +185,17 @@ Node* Parser::primary_expr() {
     node->children[0]->token = token;
     return node;
   }
+  // コメント
+  if (tokenizer.consume(Tokenizer::COMMENT_OP_TOKEN)) {
+    Node* node = new Node();
+    node->type = COMMENT;
+    node->token = tokenizer.get_last_token();
+    while (tokenizer.while_token_before(Tokenizer::NEW_LINE_TOKEN)) {
+      node->token.op += tokenizer.get_last_token(true).op;
+    }
+    print_node(node);
+    return node;
+  }
   std::cout << "NO ANY TOKEN" << std::endl;
   throw;
 }
