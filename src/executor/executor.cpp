@@ -67,7 +67,9 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
     if (obj->get_value()->get_type() != Lady::LADY_BOOL) {
       throw;
     }
-    if (obj->get_value()->get_bool()) {
+    bool flag = obj->get_value()->get_bool();
+    delete obj;
+    if (flag) {
       if (node->children.size() >= 2) {
         return node_runner(node->children[1]);
       }
