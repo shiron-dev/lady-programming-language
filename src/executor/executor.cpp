@@ -62,6 +62,23 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
   if (type == Parser::EXPRESSION_STATEMENT) {
     return node_runner(node->children[0]);
   }
+  if (type == Parser::SELECTION_STATEMENT) {
+    LadyObject* obj = node_runner(node->children[0]);
+    if (obj->get_value()->get_type() != Lady::LADY_BOOL) {
+      throw;
+    }
+    if (obj->get_value()->get_bool()) {
+      if (node->children.size() >= 2) {
+        return node_runner(node->children[1]);
+      }
+    } else {
+      if (node->children.size() >= 3) {
+        return node_runner(node->children[2]);
+      }
+    }
+
+    return new LadyObject(Lady::LADY_NONE);
+  }
   return nullptr;
 }
 LadyObject* Executor::run_scope(Parser::Node* node) {

@@ -61,24 +61,33 @@ Node* Parser::translation_unit() {
 }
 Node* Parser::scope_unit() {
   Node* root_node = new Node();
+
+  while (tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
+  }
+
   std::stack<std::pair<int, Node*>> scope_stack;
-  scope_stack.push({0, root_node});
+  scope_stack.push({tokenizer.get_token_at_by_current(0).indent_no, root_node});
   root_node->type = SCOPE_UNIT;
   while (true) {
     while (tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
     }
 
-    Node* node = statement();
-
-    if (scope_stack.top().first < tokenizer.get_last_token().indent_no) {
+    if (scope_stack.top().first <
+        tokenizer.get_token_at_by_current(0).indent_no) {
       Node* tmp = new Node();
       tmp->type = SCOPE_UNIT;
       scope_stack.top().second->children.push_back(tmp);
-      scope_stack.push({tokenizer.get_last_token().indent_no, tmp});
+      scope_stack.push({tokenizer.get_token_at_by_current(0).indent_no, tmp});
     }
-    while (tokenizer.get_last_token().indent_no < scope_stack.top().first) {
+    while (tokenizer.get_token_at_by_current(0).indent_no <
+           scope_stack.top().first) {
       scope_stack.pop();
+      if (scope_stack.empty()) {
+        return root_node;
+      }
     }
+
+    Node* node = statement();
 
     scope_stack.top().second->children.push_back(node);
 
@@ -90,7 +99,11 @@ Node* Parser::scope_unit() {
 }
 
 Node* Parser::statement() {
-  Node* node = new Node();
+  Node* node = selection_statement();
+  if (node != nullptr) {
+    return node;
+  }
+  node = new Node();
   node->type = EXPRESSION_STATEMENT;
   node->children.push_back(direct_declarator());
   return node;
@@ -290,6 +303,38 @@ Node* Parser::declaration() {
     return node;
   }
   return constant_expr();
+}
+
+Node* Parser::selection_statement() {
+  if (!tokenizer.consume(Tokenizer::IF_OP_TOKEN)) {
+    return nullptr;
+  }
+  Node* node = new Node();
+  node->type = SELECTION_STATEMENT;
+  node->token = tokenizer.get_last_token();
+
+  if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
+    node->children.push_back(statement());
+    if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
+      throw;
+    }
+  }
+  if (tokenizer.consume(Tokenizer::COLON_OP_TOKEN)) {
+    node->children.push_back(scope_unit());
+    tokenizer.token_it_back();
+  }
+
+  while (tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
+  }
+
+  if (tokenizer.consume(Tokenizer::ELSE_OP_TOKEN)) {
+    if (!tokenizer.consume(Tokenizer::COLON_OP_TOKEN)) {
+      throw;
+    }
+    node->children.push_back(scope_unit());
+    tokenizer.token_it_back();
+  }
+  return node;
 }
 
 }  // namespace Parser

@@ -60,10 +60,10 @@ std::string Parser::get_str_from_node_type(NodeType type) {
       return "comment";
     case SCOPE_UNIT:
       return "scope-unit";
-    case STATEMENT:
-      return "statement";
     case EXPRESSION_STATEMENT:
       return "expression-statement";
+    case SELECTION_STATEMENT:
+      return "selection-statement";
     default:
       return "unknown";
   }

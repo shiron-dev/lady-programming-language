@@ -31,6 +31,12 @@ std::string get_operator_from_type(TokenType op_type) {
       return ">";
     case EX_OP_TOKEN:
       return "!";
+    case IF_OP_TOKEN:
+      return "if";
+    case COLON_OP_TOKEN:
+      return ":";
+    case ELSE_OP_TOKEN:
+      return "else";
     case SPACE_TOKEN:
       return " ";
     case NEW_LINE_TOKEN:
