@@ -230,8 +230,10 @@ Node* Parser::assignment_expression() {
   if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN)) {
     Node* var_node = new Node(VARIABLE_IDENTIFIER);
     var_node->token = tokenizer.get_token_at_by_current(-2);
+    Tokenizer::TokenObj assign_token = tokenizer.get_last_token();
     Node* node =
         create_node_by_lr(ASSIGNMENT_EXPRESSION, var_node, constant_expr());
+    node->token = assign_token;
     return node;
   } else {
     Node* node = new Node(VARIABLE_IDENTIFIER);

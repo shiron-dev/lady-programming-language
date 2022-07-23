@@ -88,7 +88,7 @@ void LadyValue::set_str(std::string str) {
   }
 }
 bool LadyValue::get_bool() const {
-  if (type == LADY_BOOL) {
+  if (type == LADY_BOOL && data_length != 0) {
     return data[0] == static_cast<std::byte>(0xff);
   } else {
     throw;
@@ -97,7 +97,8 @@ bool LadyValue::get_bool() const {
 void LadyValue::set_bool(bool flag) {
   if (type == LADY_BOOL) {
     delete_data_safe();
-    data = new std::byte[0];
+    data = new std::byte[1];
+    data_length = 1;
     data[0] =
         flag ? static_cast<std::byte>(0xff) : static_cast<std::byte>(0x00);
   } else {
