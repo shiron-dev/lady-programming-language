@@ -246,18 +246,22 @@ Node* Parser::assignment_expression() {
   }
 
   if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN)) {
-    Node* var_node = new Node(VARIABLE_IDENTIFIER);
-    var_node->token = tokenizer.get_token_at_by_current(-2);
-    Tokenizer::TokenObj assign_token = tokenizer.get_last_token();
-    Node* node =
-        create_node_by_lr(ASSIGNMENT_EXPRESSION, var_node, constant_expr());
-    node->token = assign_token;
-    return node;
-  } else {
-    Node* node = new Node(VARIABLE_IDENTIFIER);
-    node->token = tokenizer.get_last_token();
-    return node;
+    if (!tokenizer.consume(Tokenizer::EQ_OP_TOKEN)) {
+      Node* var_node = new Node(VARIABLE_IDENTIFIER);
+      var_node->token = tokenizer.get_token_at_by_current(-2);
+      Tokenizer::TokenObj assign_token = tokenizer.get_last_token();
+      Node* node =
+          create_node_by_lr(ASSIGNMENT_EXPRESSION, var_node, constant_expr());
+      node->token = assign_token;
+      return node;
+    } else {
+      tokenizer.token_it_back();
+      tokenizer.token_it_back();
+    }
   }
+  Node* node = new Node(VARIABLE_IDENTIFIER);
+  node->token = tokenizer.get_last_token();
+  return node;
 }
 Node* Parser::direct_declarator() {
   if (tokenizer.consume(Tokenizer::ANY_TOKEN)) {
@@ -314,7 +318,7 @@ Node* Parser::selection_statement() {
   node->token = tokenizer.get_last_token();
 
   if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
-    node->children.push_back(statement());
+    node->children.push_back(constant_expr());
     if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
       throw;
     }
