@@ -59,6 +59,9 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
   if (type == Parser::VARIABLE_IDENTIFIER) {
     return get_var(node);
   }
+  if (type == Parser::EXPRESSION_STATEMENT) {
+    return node_runner(node->children[0]);
+  }
   return nullptr;
 }
 LadyObject* Executor::run_scope(Parser::Node* node) {

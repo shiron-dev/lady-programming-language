@@ -68,7 +68,7 @@ Node* Parser::scope_unit() {
     while (tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
     }
 
-    Node* node = node_parse();
+    Node* node = statement();
 
     if (scope_stack.top().first < tokenizer.get_last_token().indent_no) {
       Node* tmp = new Node();
@@ -88,7 +88,13 @@ Node* Parser::scope_unit() {
   }
   return root_node;
 }
-Node* Parser::node_parse() { return direct_declarator(); }
+
+Node* Parser::statement() {
+  Node* node = new Node();
+  node->type = EXPRESSION_STATEMENT;
+  node->children.push_back(direct_declarator());
+  return node;
+}
 
 Node* Parser::constant_expr() { return equality_expression(); }
 Node* Parser::equality_expression() {
@@ -216,7 +222,6 @@ Node* Parser::primary_expr() {
     while (tokenizer.while_token_before(Tokenizer::NEW_LINE_TOKEN)) {
       node->token.op += tokenizer.get_last_token(true).op;
     }
-    print_node(node);
     return node;
   }
   std::cout << "NO ANY TOKEN" << std::endl;

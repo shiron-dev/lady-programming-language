@@ -16,7 +16,7 @@ class Parser {
  private:
   Tokenizer::Tokenizer tokenizer;
   Node* create_node_by_lr(NodeType type, Node* left, Node* right);
-  Node* node_parse();
+  Node* statement();
   Node* translation_unit();
   Node* scope_unit();
   Node* constant_expr();
