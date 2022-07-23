@@ -18,6 +18,7 @@ class Parser {
   Node* create_node_by_lr(NodeType type, Node* left, Node* right);
   Node* node_parse();
   Node* translation_unit();
+  Node* scope_unit();
   Node* constant_expr();
   Node* equality_expression();
   Node* relational_expression();

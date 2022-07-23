@@ -3,6 +3,9 @@
 
 #include <iostream>
 #include <stack>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "../lady/lady_obj.h"
 #include "../lady/scope_obj.h"
@@ -12,11 +15,13 @@ using Lady::LadyObject;
 using Lady::LadyValue;
 
 namespace Executor {
+bool is_value_in_scope(const Lady::ScopeObj& scope, std::string var_name);
 
 class Executor {
  private:
-  std::stack<Lady::ScopeObj> scope_obj_stack;
+  std::vector<Lady::ScopeObj> scope_obj_stack;
   LadyObject* node_runner(Parser::Node* node);
+  LadyObject* run_scope(Parser::Node* node);
   LadyObject* run_expr(Parser::Node* node);
   LadyObject* run_logical_expr(Parser::Node* node);
   LadyObject* run_func(Parser::Node* node);
@@ -24,6 +29,8 @@ class Executor {
   LadyObject* declaration(Parser::Node* node);
   LadyObject* assign_var(Parser::Node* node);
   LadyObject* get_var(Parser::Node* node);
+  LadyObject* get_variable(std::string var_name);
+  void set_variable(std::string var_name, LadyObject* obj);
 
  public:
   Executor();

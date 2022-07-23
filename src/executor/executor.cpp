@@ -1,18 +1,19 @@
 #include "executor.h"
 
-#include <string>
-#include <utility>
-
 #include "../lady/builtin/builtin_func.h"
 
 #define BOOL_TRUE_LITERAL_OP "true"
 
 namespace Executor {
 
-Executor::Executor() { scope_obj_stack.push(Lady::ScopeObj()); }
+Executor::Executor() {}
 Executor::~Executor() {}
 void Executor::run_ast(Parser::Node* ast_node) {
-  LadyObject* obj = node_runner(ast_node);
+  if (ast_node->type != Parser::TRANSLATION_UNIT ||
+      ast_node->children.size() == 0) {
+    throw;
+  }
+  LadyObject* obj = node_runner(ast_node->children[0]);
   delete obj;
 }
 LadyObject* Executor::node_runner(Parser::Node* node) {
@@ -46,16 +47,8 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
   if (type == Parser::PARAMETER_DECLARATION) {
     return node_runner(node->children[0]);
   }
-  if (type == Parser::TRANSLATION_UNIT) {
-    if (node->children.size() < 1) {
-      throw;
-    }
-    LadyObject* last_obj = new LadyObject(Lady::LADY_NONE);
-    for (Parser::Node* c_node : node->children) {
-      delete last_obj;
-      last_obj = node_runner(c_node);
-    }
-    return last_obj;
+  if (type == Parser::SCOPE_UNIT) {
+    run_scope(node);
   }
   if (type == Parser::DECLARATION) {
     return declaration(node);
@@ -67,6 +60,23 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
     return get_var(node);
   }
   return nullptr;
+}
+LadyObject* Executor::run_scope(Parser::Node* node) {
+  if (node->children.size() < 1) {
+    throw;
+  }
+  scope_obj_stack.push_back(Lady::ScopeObj());
+  LadyObject* last_obj = new LadyObject(Lady::LADY_NONE);
+  for (Parser::Node* c_node : node->children) {
+    delete last_obj;
+    last_obj = node_runner(c_node);
+  }
+  Lady::ScopeObj scope = scope_obj_stack.back();
+  scope_obj_stack.pop_back();
+  for (std::pair<std::string, LadyObject*> obj : scope.local_obj_list) {
+    delete obj.second;
+  }
+  return last_obj;
 }
 LadyObject* Executor::run_expr(Parser::Node* node) {
   LadyObject* ret = new LadyObject(Lady::LADY_VALUE);
@@ -185,11 +195,11 @@ LadyObject* Executor::declaration(Parser::Node* node) {
   } else {
     var_name = node->children[0]->token.op;
   }
-  if (scope_obj_stack.top().local_obj_list.count(var_name) != 0) {
+  if (is_value_in_scope(scope_obj_stack.back(), var_name)) {
     throw;
   }
   LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
-  scope_obj_stack.top().local_obj_list[var_name] = obj;
+  scope_obj_stack.back().local_obj_list[var_name] = obj;
   if (node->children[0]->type == Parser::ASSIGNMENT_EXPRESSION) {
     LadyObject* ret = assign_var(node->children[0]);
     return ret;
@@ -202,20 +212,47 @@ LadyObject* Executor::assign_var(Parser::Node* node) {
   if (node->children[0]->type != Parser::VARIABLE_IDENTIFIER) {
     throw;
   }
+
   std::string var_name = node->children[0]->token.op;
-  if (scope_obj_stack.top().local_obj_list.count(var_name) == 0) {
-    throw;
-  }
+
+  LadyObject* variable = get_variable(var_name);
+
   LadyObject* obj = node_runner(node->children[1]);
-  delete scope_obj_stack.top().local_obj_list[var_name];
-  scope_obj_stack.top().local_obj_list[var_name] = obj;
+
+  delete variable;
+  set_variable(var_name, obj);
+
   return new LadyObject(*obj);
 }
 LadyObject* Executor::get_var(Parser::Node* node) {
-  if (scope_obj_stack.top().local_obj_list.count(node->token.op) == 0) {
+  return new LadyObject(*get_variable(node->token.op));
+}
+LadyObject* Executor::get_variable(std::string var_name) {
+  for (size_t i = scope_obj_stack.size() - 1; 0 <= i; i--) {
+    if (is_value_in_scope(scope_obj_stack[i], var_name)) {
+      LadyObject* obj = scope_obj_stack[i].local_obj_list[var_name];
+      return obj;
+    }
+  }
+  throw;
+}
+void Executor::set_variable(std::string var_name, LadyObject* obj) {
+  for (size_t i = scope_obj_stack.size() - 1; 0 <= i; i--) {
+    if (is_value_in_scope(scope_obj_stack[i], var_name)) {
+      scope_obj_stack[i].local_obj_list[var_name] = obj;
+      return;
+    }
+  }
+  throw;
+}
+
+bool is_value_in_scope(const Lady::ScopeObj& scope, std::string var_name) {
+  return scope.local_obj_list.count(var_name) != 0;
+}
+LadyObject* get_value_in_scope(Lady::ScopeObj& scope, std::string var_name) {
+  if (!is_value_in_scope(scope, var_name)) {
     throw;
   }
-  LadyObject* obj = scope_obj_stack.top().local_obj_list[node->token.op];
-  return new LadyObject(*obj);
+  return scope.local_obj_list[var_name];
 }
 }  // namespace Executor

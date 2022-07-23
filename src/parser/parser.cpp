@@ -2,6 +2,7 @@
 
 #include <cstring>
 #include <iostream>
+#include <utility>
 
 #include "../common/utility.h"
 
@@ -55,15 +56,37 @@ Node* Parser::create_node_by_lr(NodeType type, Node* left, Node* right) {
 Node* Parser::translation_unit() {
   Node* node = new Node();
   node->type = TRANSLATION_UNIT;
+  node->children.push_back(scope_unit());
+  return node;
+}
+Node* Parser::scope_unit() {
+  Node* root_node = new Node();
+  std::stack<std::pair<int, Node*>> scope_stack;
+  scope_stack.push({0, root_node});
+  root_node->type = SCOPE_UNIT;
   while (true) {
     while (tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
     }
-    node->children.push_back(node_parse());
+
+    Node* node = node_parse();
+
+    if (scope_stack.top().first < tokenizer.get_last_token().indent_no) {
+      Node* tmp = new Node();
+      tmp->type = SCOPE_UNIT;
+      scope_stack.top().second->children.push_back(tmp);
+      scope_stack.push({tokenizer.get_last_token().indent_no, tmp});
+    }
+    while (tokenizer.get_last_token().indent_no < scope_stack.top().first) {
+      scope_stack.pop();
+    }
+
+    scope_stack.top().second->children.push_back(node);
+
     if (!tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
       break;
     }
   }
-  return node;
+  return root_node;
 }
 Node* Parser::node_parse() { return direct_declarator(); }
 
