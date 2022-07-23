@@ -249,10 +249,4 @@ void Executor::set_variable(std::string var_name, LadyObject* obj) {
 bool is_value_in_scope(const Lady::ScopeObj& scope, std::string var_name) {
   return scope.local_obj_list.count(var_name) != 0;
 }
-LadyObject* get_value_in_scope(Lady::ScopeObj& scope, std::string var_name) {
-  if (!is_value_in_scope(scope, var_name)) {
-    throw;
-  }
-  return scope.local_obj_list[var_name];
-}
 }  // namespace Executor
