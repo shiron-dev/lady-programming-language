@@ -250,8 +250,8 @@ Node* Parser::assignment_expression() {
       Node* var_node = new Node(VARIABLE_IDENTIFIER);
       var_node->token = tokenizer.get_token_at_by_current(-2);
       Tokenizer::TokenObj assign_token = tokenizer.get_last_token();
-      Node* node =
-          create_node_by_lr(ASSIGNMENT_EXPRESSION, var_node, constant_expr());
+      Node* node = create_node_by_lr(ASSIGNMENT_EXPRESSION, var_node,
+                                     direct_declarator());
       node->token = assign_token;
       return node;
     } else {
@@ -269,8 +269,10 @@ Node* Parser::direct_declarator() {
       Node* node = new Node();
       node->token = tokenizer.get_token_at_by_current(-2);
       node->type = DIRECT_DECLARATOR;
+      if (tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
+        return node;
+      }
       Node* param_node = param_type_list();
-      // param_node->token = tokenizer.get_last_token();
       node->children.push_back(param_node);
       if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
         std::cout << "NO BRACKETS ERROR AT DIRECT DECLARATOR" << std::endl;

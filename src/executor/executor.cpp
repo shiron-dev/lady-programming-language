@@ -136,11 +136,11 @@ LadyObject* Executor::run_logical_expr(Parser::Node* node) {
   switch (node->type) {
     case Parser::EQUALITY_EXPRESSION:
       if (node->token.op == "==") {
-        ret->get_value()->set_bool(l_value->get_value()->get_num() ==
-                                   r_value->get_value()->get_num());
+        ret->get_value()->set_bool(l_value->get_value()->get_to_str() ==
+                                   r_value->get_value()->get_to_str());
       } else if (node->token.op == "!=") {
-        ret->get_value()->set_bool(l_value->get_value()->get_num() !=
-                                   r_value->get_value()->get_num());
+        ret->get_value()->set_bool(l_value->get_value()->get_to_str() !=
+                                   r_value->get_value()->get_to_str());
       } else {
         throw;
       }
@@ -170,7 +170,10 @@ LadyObject* Executor::run_logical_expr(Parser::Node* node) {
 }
 LadyObject* Executor::run_func(Parser::Node* node) {
   Lady::LadyFuncObject* func = nullptr;
-  LadyObject* args = node_runner(node->children[0]);
+  LadyObject* args = nullptr;
+  if (node->children.size() != 0) {
+    args = node_runner(node->children[0]);
+  }
   Lady::BuiltIn::BuiltInFuncType builtin_type =
       Lady::BuiltIn::get_builtin_func_type_by_name(node->token.op);
   if (builtin_type != Lady::BuiltIn::NONE) {
@@ -179,7 +182,9 @@ LadyObject* Executor::run_func(Parser::Node* node) {
     // 組み込み関数ではなかった場合の処理
   }
   LadyObject* ret = func->run_func(args);
-  delete args;
+  if (args != nullptr) {
+    delete args;
+  }
   if (func != nullptr) {
     delete func;
   }
