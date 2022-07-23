@@ -37,6 +37,10 @@ std::string get_operator_from_type(TokenType op_type) {
       return ":";
     case ELSE_OP_TOKEN:
       return "else";
+    case WHILE_OP_TOKEN:
+      return "while";
+    case FOR_OP_TOKEN:
+      return "for";
     case SPACE_TOKEN:
       return " ";
     case NEW_LINE_TOKEN:

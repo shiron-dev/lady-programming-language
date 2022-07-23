@@ -64,6 +64,8 @@ std::string Parser::get_str_from_node_type(NodeType type) {
       return "expression-statement";
     case SELECTION_STATEMENT:
       return "selection-statement";
+    case ITERATION_STATEMENT:
+      return "iteration-statement";
     default:
       return "unknown";
   }

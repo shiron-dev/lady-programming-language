@@ -33,6 +33,7 @@ class Parser {
   Node* declaration();
   Node* init_declarator();
   Node* selection_statement();
+  Node* iteration_statement();
 
  public:
   explicit Parser(Tokenizer::Tokenizer tokenizer);

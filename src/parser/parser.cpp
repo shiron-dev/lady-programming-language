@@ -103,6 +103,12 @@ Node* Parser::statement() {
   if (node != nullptr) {
     return node;
   }
+
+  node = iteration_statement();
+  if (node != nullptr) {
+    return node;
+  }
+
   node = new Node();
   node->type = EXPRESSION_STATEMENT;
   node->children.push_back(direct_declarator());
@@ -340,6 +346,26 @@ Node* Parser::selection_statement() {
     node->children.push_back(scope_unit());
     tokenizer.token_it_back();
   }
+  return node;
+}
+Node* Parser::iteration_statement() {
+  if (!tokenizer.consume(Tokenizer::WHILE_OP_TOKEN)) {
+    return nullptr;
+  }
+  Node* node = new Node(ITERATION_STATEMENT);
+  node->token = tokenizer.get_last_token();
+
+  if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
+    node->children.push_back(constant_expr());
+    if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
+      throw;
+    }
+  }
+  if (tokenizer.consume(Tokenizer::COLON_OP_TOKEN)) {
+    node->children.push_back(scope_unit());
+    tokenizer.token_it_back();
+  }
+
   return node;
 }
 
