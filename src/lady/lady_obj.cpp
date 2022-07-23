@@ -49,9 +49,11 @@ double LadyValue::get_num() const {
     } u_data;
     memcpy(u_data.c, data, sizeof(u_data.c));
     return u_data.d;
-  } else {
-    throw;
   }
+  if (type == LADY_BOOL) {
+    return get_bool() ? 1 : 0;
+  }
+  throw;
 }
 void LadyValue::set_num(double num) {
   if (is_locked) {
