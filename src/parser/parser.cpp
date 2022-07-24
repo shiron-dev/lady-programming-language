@@ -288,7 +288,7 @@ Node* Parser::direct_declarator() {
       tokenizer.token_it_back();
     }
   }
-  return declaration();
+  return function_definition();
 }
 Node* Parser::param_type_list() {
   Node* node = new Node();
@@ -306,6 +306,46 @@ Node* Parser::param_declaration() {
   node->type = PARAMETER_DECLARATION;
   node->children.push_back(direct_declarator());
   return node;
+}
+Node* Parser::function_definition() {
+  if (tokenizer.consume(Tokenizer::ANY_TOKEN)) {
+    if (tokenizer.get_last_token().op == "fun") {
+      if (!tokenizer.consume(Tokenizer::ANY_TOKEN)) {
+        throw;
+      }
+      Node* node = new Node();
+      node->type = FUNCTION_DEFINITION;
+      node->token = tokenizer.get_last_token();
+      if (!tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
+        throw;
+      }
+      Node* arg_node = new Node(PARAMETER_TYPE_LIST);
+      node->children.push_back(arg_node);
+      while (true) {
+        Node* c_node = new Node(PARAMETER_DECLARATION);
+        c_node->children.push_back(declaration());
+
+        arg_node->children.push_back(c_node);
+
+        if (!tokenizer.consume(Tokenizer::COMMA_OP_TOKEN)) {
+          break;
+        }
+      }
+      if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
+        throw;
+      }
+
+      if (tokenizer.consume(Tokenizer::COLON_OP_TOKEN)) {
+        node->children.push_back(scope_unit());
+        tokenizer.token_it_back();
+      }
+
+      return node;
+    } else {
+      tokenizer.token_it_back();
+    }
+  }
+  return declaration();
 }
 Node* Parser::declaration() {
   if (tokenizer.consume(Tokenizer::VARIABLE_OP_TOKEN)) {

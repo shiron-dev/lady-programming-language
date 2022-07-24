@@ -119,6 +119,10 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
   if (type == Parser::SECTION_EXPRESSION) {
     return run_section_expr(node);
   }
+  if (type == Parser::FUNCTION_DEFINITION) {
+    return func_def(node);
+  }
+
   return nullptr;
 }
 LadyObject* Executor::run_scope(Parser::Node* node, bool is_scope_create,
@@ -237,26 +241,37 @@ LadyObject* Executor::run_section_expr(Parser::Node* node) {
 }
 
 LadyObject* Executor::run_func(Parser::Node* node) {
-  Lady::LadyFuncObject* func = nullptr;
   LadyObject* args = nullptr;
   if (node->children.size() != 0) {
     args = node_runner(node->children[0]);
   }
   Lady::BuiltIn::BuiltInFuncType builtin_type =
       Lady::BuiltIn::get_builtin_func_type_by_name(node->token.op);
+  LadyObject* ret = new LadyObject(Lady::LADY_NONE);
   if (builtin_type != Lady::BuiltIn::NONE) {
-    func = Lady::BuiltIn::get_lady_builtin_func(builtin_type);
+    Lady::LadyFuncObject* func =
+        Lady::BuiltIn::get_lady_builtin_func(builtin_type);
+    ret = func->run_func(args);
+    delete func;
   } else {
-    // 組み込み関数ではなかった場合の処理
-  }
+    LadyObject* func_obj = new LadyObject(*get_variable(node->token.op));
+    scope_obj_stack.push_back(Lady::ScopeObj());
+    if (args != nullptr) {
+      for (size_t i = 0; i < args->get_value()->children.size(); i++) {
+        scope_obj_stack.back()
+            .local_obj_list[func_obj->get_func()->arg_list[i]] =
+            new LadyObject(*args->get_value()->children[i]);
+      }
+    }
 
-  LadyObject* ret = func->run_func(args);
+    ret = run_scope(func_obj->get_func()->get_ast_node(), false);
+    if (func_obj != nullptr) {
+      delete func_obj;
+    }
+  }
 
   if (args != nullptr) {
     delete args;
-  }
-  if (func != nullptr) {
-    delete func;
   }
   return ret;
 }
@@ -339,6 +354,27 @@ void Executor::set_variable(std::string var_name, LadyObject* obj) {
     }
   }
   throw;
+}
+
+LadyObject* Executor::func_def(Parser::Node* node) {
+  if (node->type != Parser::FUNCTION_DEFINITION) {
+    throw;
+  }
+
+  std::string func_name = node->token.op;
+
+  if (is_value_in_scope(scope_obj_stack.back(), func_name)) {
+    throw;
+  }
+
+  LadyObject* func = new LadyObject(Lady::LADY_FUNC);
+  for (Parser::Node* c_node : node->children[0]->children) {
+    func->get_func()->arg_list.push_back(
+        c_node->children[0]->children[0]->token.op);
+  }
+  func->get_func()->set_ast_node(node->children[1]);
+  scope_obj_stack.back().local_obj_list[func_name] = func;
+  return new LadyObject(Lady::LADY_NONE);
 }
 
 bool is_value_in_scope(const Lady::ScopeObj& scope, std::string var_name) {

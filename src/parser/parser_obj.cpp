@@ -1,8 +1,17 @@
 #include "parser_obj.h"
 
-Parser::Node::Node(NodeType type) : type(type) {}
+namespace Parser {
+Node::Node(NodeType type) : type(type) {}
+Node::Node(const Node& node) {
+  for (const Node* c_node : node.children) {
+    this->children.push_back(new Node(*c_node));
+  }
+  this->type = node.type;
+  this->token = node.token;
+  this->is_lr = node.is_lr;
+}
 
-Parser::Node::~Node() {
+Node::~Node() {
   while (!children.empty()) {
     const Node* node = children.back();
     children.pop_back();
@@ -10,7 +19,7 @@ Parser::Node::~Node() {
   }
 }
 
-std::string Parser::get_str_from_node_type(NodeType type) {
+std::string get_str_from_node_type(NodeType type) {
   switch (type) {
     case TRANSLATION_UNIT:
       return "translation-unit";
@@ -52,6 +61,8 @@ std::string Parser::get_str_from_node_type(NodeType type) {
       return "parameter-declaration";
     case DECLARATION:
       return "declaration";
+    case FUNCTION_DEFINITION:
+      return "function-definition";
     case VARIABLE_IDENTIFIER:
       return "variable-identifier";
     case ASSIGNMENT_EXPRESSION:
@@ -72,3 +83,4 @@ std::string Parser::get_str_from_node_type(NodeType type) {
       return "unknown";
   }
 }
+}  // namespace Parser

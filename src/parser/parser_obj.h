@@ -29,6 +29,7 @@ enum NodeType {
   PARAMETER_TYPE_LIST,
   PARAMETER_DECLARATION,
   DECLARATION,
+  FUNCTION_DEFINITION,
   VARIABLE_IDENTIFIER,
   COMMENT,
   SECTION_EXPRESSION,
@@ -40,6 +41,7 @@ enum NodeType {
 
 class Node {
  public:
+  explicit Node(const Node& node);
   std::vector<Node*> children;
   NodeType type;
   Tokenizer::TokenObj token;

@@ -59,6 +59,7 @@ class LadyObject {
   LadyObjectType get_type();
   LadyValue* get_value();
   LadyFuncObject* get_func();
+  void set_func(LadyFuncObject* func);
 };
 }  // namespace Lady
 

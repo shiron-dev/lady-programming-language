@@ -32,6 +32,7 @@ class Executor {
   LadyObject* assign_var(Parser::Node* node);
   LadyObject* get_var(Parser::Node* node);
   LadyObject* get_variable(std::string var_name);
+  LadyObject* func_def(Parser::Node* node);
   void set_variable(std::string var_name, LadyObject* obj);
 
  public:

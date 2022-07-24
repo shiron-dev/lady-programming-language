@@ -1,0 +1,4 @@
+fun fizzbuzz(var n):
+  for(i in 1...n):
+    print(i)
+fizzbuzz(10)

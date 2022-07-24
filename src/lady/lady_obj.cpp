@@ -185,5 +185,15 @@ LadyObject::~LadyObject() {
 LadyObjectType LadyObject::get_type() { return type; }
 LadyValue *LadyObject::get_value() { return value; }
 LadyFuncObject *LadyObject::get_func() { return func; }
+void LadyObject::set_func(LadyFuncObject *func) {
+  if (type == LADY_FUNC) {
+    if (this->func != nullptr) {
+      delete this->func;
+    }
+    this->func = func;
+  } else {
+    throw;
+  }
+}
 
 }  // namespace Lady
