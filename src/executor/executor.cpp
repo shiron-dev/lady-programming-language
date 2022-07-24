@@ -249,11 +249,9 @@ LadyObject* Executor::run_func(Parser::Node* node) {
   } else {
     // 組み込み関数ではなかった場合の処理
   }
-  if (args->get_type() != Lady::LADY_VALUE ||
-      args->get_value()->get_type() != Lady::LADY_OBJ) {
-    throw;
-  }
+
   LadyObject* ret = func->run_func(args);
+
   if (args != nullptr) {
     delete args;
   }
