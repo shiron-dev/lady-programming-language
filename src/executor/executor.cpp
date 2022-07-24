@@ -224,7 +224,7 @@ LadyObject* Executor::run_section_expr(Parser::Node* node) {
     }
     obj->get_value()->set_type("List<num>");
     double n = r_value->get_value()->get_num();
-    for (double i = l_value->get_value()->get_num(); i < n; i++) {
+    for (double i = l_value->get_value()->get_num(); i <= n; i++) {
       LadyObject* num_obj = new LadyObject(Lady::LADY_VALUE);
       num_obj->get_value()->set_type(Lady::LADY_NUM);
       num_obj->get_value()->set_num(i);
