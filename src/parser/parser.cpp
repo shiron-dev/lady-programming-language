@@ -304,7 +304,7 @@ Node* Parser::param_type_list() {
 Node* Parser::param_declaration() {
   Node* node = new Node();
   node->type = PARAMETER_DECLARATION;
-  node->children.push_back(constant_expr());
+  node->children.push_back(direct_declarator());
   return node;
 }
 Node* Parser::declaration() {
