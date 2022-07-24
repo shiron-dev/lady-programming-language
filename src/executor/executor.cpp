@@ -1,5 +1,7 @@
 #include "executor.h"
 
+#include <cmath>
+
 #include "../lady/builtin/builtin_func.h"
 
 #define BOOL_TRUE_LITERAL_OP "true"
@@ -168,6 +170,9 @@ LadyObject* Executor::run_expr(Parser::Node* node) {
     case Tokenizer::DIV_OP_TOKEN:
       ret->get_value()->set_num(l_value->get_value()->get_num() /
                                 r_value->get_value()->get_num());
+    case Tokenizer::MOD_OP_TOKEN:
+      ret->get_value()->set_num(fmod(l_value->get_value()->get_num(),
+                                     r_value->get_value()->get_num()));
       break;
     default:
       throw;

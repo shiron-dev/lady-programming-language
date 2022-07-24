@@ -180,7 +180,8 @@ Node* Parser::mul_expr() {
       return node;
     }
     if (tokenizer.consume(Tokenizer::MUL_OP_TOKEN) ||
-        tokenizer.consume(Tokenizer::DIV_OP_TOKEN)) {
+        tokenizer.consume(Tokenizer::DIV_OP_TOKEN) ||
+        tokenizer.consume(Tokenizer::MOD_OP_TOKEN)) {
       Tokenizer::TokenObj token = tokenizer.get_last_token();
       node = create_node_by_lr(MULTIPLICATIVE_EXPRESSION, node, postfix_expr());
       node->token = token;

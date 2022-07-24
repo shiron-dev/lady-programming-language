@@ -123,13 +123,17 @@ void Tokenizer::split_token() {
   pre_split();
 
   const TokenType split_token_array[] = {
-      COMMENT_OP_TOKEN,    ADD_OP_TOKEN,   SUB_OP_TOKEN,
-      MUL_OP_TOKEN,        DIV_OP_TOKEN,   BRACKETS_L_OP_TOKEN,
-      BRACKETS_R_OP_TOKEN, COMMA_OP_TOKEN, DOUBLE_QUOTE_OP_TOKEN,
-      VARIABLE_OP_TOKEN,   EQ_OP_TOKEN,    LT_OP_TOKEN,
-      GT_OP_TOKEN,         EX_OP_TOKEN,    SECTION_OP_TOKEN,
-      IF_OP_TOKEN,         COLON_OP_TOKEN, ELSE_OP_TOKEN,
-      WHILE_OP_TOKEN,      FOR_OP_TOKEN,   SPACE_TOKEN};
+      COMMENT_OP_TOKEN,    ADD_OP_TOKEN,
+      SUB_OP_TOKEN,        MUL_OP_TOKEN,
+      DIV_OP_TOKEN,        MOD_OP_TOKEN,
+      BRACKETS_L_OP_TOKEN, BRACKETS_R_OP_TOKEN,
+      COMMA_OP_TOKEN,      DOUBLE_QUOTE_OP_TOKEN,
+      VARIABLE_OP_TOKEN,   EQ_OP_TOKEN,
+      LT_OP_TOKEN,         GT_OP_TOKEN,
+      EX_OP_TOKEN,         SECTION_OP_TOKEN,
+      IF_OP_TOKEN,         COLON_OP_TOKEN,
+      ELSE_OP_TOKEN,       WHILE_OP_TOKEN,
+      FOR_OP_TOKEN,        SPACE_TOKEN};
   for (TokenType t_type : split_token_array) {
     split_code_by_token_type(t_type);
   }
