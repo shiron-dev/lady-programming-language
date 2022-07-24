@@ -38,9 +38,10 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
     return run_func(node);
   }
   if (type == Parser::PARAMETER_TYPE_LIST) {
-    LadyObject* ret = new LadyObject(Lady::LADY_OBJ);
+    LadyObject* ret = new LadyObject(Lady::LADY_VALUE);
+    ret->get_value()->set_type(Lady::LADY_OBJ);
     for (Parser::Node* n : node->children) {
-      ret->children.push_back(node_runner(n));
+      ret->get_value()->children.push_back(node_runner(n));
     }
     return ret;
   }
@@ -83,41 +84,62 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
   }
   if (type == Parser::ITERATION_STATEMENT) {
     LadyObject* last_obj = new LadyObject(Lady::LADY_NONE);
-    if (node->children.size() < 2) {
+    if (node->token.op == "for") {
+      if (node->children.size() < 3) {
+        return last_obj;
+      }
+      LadyObject* target_obj = node_runner(node->children[1]);
+      for (LadyObject* i_obj : target_obj->get_value()->children) {
+        scope_obj_stack.push_back(Lady::ScopeObj());
+        scope_obj_stack.back().local_obj_list[node->children[0]->token.op] =
+            i_obj;
+        last_obj = run_scope(node->children[2], false);
+      }
+    } else {
+      if (node->children.size() < 2) {
+        return last_obj;
+      }
+      while (true) {
+        LadyObject* obj = node_runner(node->children[0]);
+        if (obj->get_value()->get_type() != Lady::LADY_BOOL) {
+          throw;
+        }
+        bool flag = obj->get_value()->get_bool();
+        delete obj;
+        if (!flag) {
+          break;
+        }
+        delete last_obj;
+        last_obj = node_runner(node->children[1]);
+      }
+
       return last_obj;
     }
-    while (true) {
-      LadyObject* obj = node_runner(node->children[0]);
-      if (obj->get_value()->get_type() != Lady::LADY_BOOL) {
-        throw;
-      }
-      bool flag = obj->get_value()->get_bool();
-      delete obj;
-      if (!flag) {
-        break;
-      }
-      delete last_obj;
-      last_obj = node_runner(node->children[1]);
-    }
-
-    return last_obj;
+  }
+  if (type == Parser::SECTION_EXPRESSION) {
+    return run_section_expr(node);
   }
   return nullptr;
 }
-LadyObject* Executor::run_scope(Parser::Node* node) {
+LadyObject* Executor::run_scope(Parser::Node* node, bool is_scope_create,
+                                bool is_scope_delete) {
   if (node->children.size() < 1) {
     throw;
   }
-  scope_obj_stack.push_back(Lady::ScopeObj());
+  if (is_scope_create) {
+    scope_obj_stack.push_back(Lady::ScopeObj());
+  }
   LadyObject* last_obj = new LadyObject(Lady::LADY_NONE);
   for (Parser::Node* c_node : node->children) {
     delete last_obj;
     last_obj = node_runner(c_node);
   }
-  Lady::ScopeObj scope = scope_obj_stack.back();
-  scope_obj_stack.pop_back();
-  for (std::pair<std::string, LadyObject*> obj : scope.local_obj_list) {
-    delete obj.second;
+  if (is_scope_delete) {
+    Lady::ScopeObj scope = scope_obj_stack.back();
+    scope_obj_stack.pop_back();
+    for (std::pair<std::string, LadyObject*> obj : scope.local_obj_list) {
+      delete obj.second;
+    }
   }
   return last_obj;
 }
@@ -191,6 +213,29 @@ LadyObject* Executor::run_logical_expr(Parser::Node* node) {
   }
   return ret;
 }
+LadyObject* Executor::run_section_expr(Parser::Node* node) {
+  if (node->type == Parser::SECTION_EXPRESSION && node->token.op == "...") {
+    LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
+    LadyObject* l_value = node_runner(node->children[0]);
+    LadyObject* r_value = node_runner(node->children[1]);
+    if (l_value->get_value()->get_type() != Lady::LADY_NUM ||
+        r_value->get_value()->get_type() != Lady::LADY_NUM) {
+      throw;
+    }
+    obj->get_value()->set_type("List<num>");
+    double n = r_value->get_value()->get_num();
+    for (double i = l_value->get_value()->get_num(); i < n; i++) {
+      LadyObject* num_obj = new LadyObject(Lady::LADY_VALUE);
+      num_obj->get_value()->set_type(Lady::LADY_NUM);
+      num_obj->get_value()->set_num(i);
+      obj->get_value()->children.push_back(num_obj);
+    }
+
+    return obj;
+  }
+  throw;
+}
+
 LadyObject* Executor::run_func(Parser::Node* node) {
   Lady::LadyFuncObject* func = nullptr;
   LadyObject* args = nullptr;
@@ -203,6 +248,10 @@ LadyObject* Executor::run_func(Parser::Node* node) {
     func = Lady::BuiltIn::get_lady_builtin_func(builtin_type);
   } else {
     // 組み込み関数ではなかった場合の処理
+  }
+  if (args->get_type() != Lady::LADY_VALUE ||
+      args->get_value()->get_type() != Lady::LADY_OBJ) {
+    throw;
   }
   LadyObject* ret = func->run_func(args);
   if (args != nullptr) {

@@ -21,9 +21,11 @@ class Executor {
  private:
   std::vector<Lady::ScopeObj> scope_obj_stack;
   LadyObject* node_runner(Parser::Node* node);
-  LadyObject* run_scope(Parser::Node* node);
+  LadyObject* run_scope(Parser::Node* node, bool is_scope_create = true,
+                        bool is_scope_delete = true);
   LadyObject* run_expr(Parser::Node* node);
   LadyObject* run_logical_expr(Parser::Node* node);
+  LadyObject* run_section_expr(Parser::Node* node);
   LadyObject* run_func(Parser::Node* node);
   LadyObject* primary_node_to_obj(Parser::Node* node);
   LadyObject* declaration(Parser::Node* node);

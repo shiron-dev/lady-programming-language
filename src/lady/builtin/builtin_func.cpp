@@ -8,7 +8,7 @@ LadyBuiltInFuncPrint::LadyBuiltInFuncPrint() {}
 LadyBuiltInFuncPrint::~LadyBuiltInFuncPrint() {}
 LadyObject *LadyBuiltInFuncPrint::run_func(LadyObject *args) {
   std::string str = "";
-  for (LadyObject *obj : args->children) {
+  for (LadyObject *obj : args->get_value()->children) {
     str += obj->get_value()->get_to_str() + " ";
   }
   printf("%s\n", str.c_str());

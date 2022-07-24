@@ -58,6 +58,8 @@ std::string Parser::get_str_from_node_type(NodeType type) {
       return "assignment-expression";
     case COMMENT:
       return "comment";
+    case SECTION_EXPRESSION:
+      return "section-expression";
     case SCOPE_UNIT:
       return "scope-unit";
     case EXPRESSION_STATEMENT:

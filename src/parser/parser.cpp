@@ -189,7 +189,7 @@ Node* Parser::mul_expr() {
     }
   }
 }
-Node* Parser::postfix_expr() { return primary_expr(); }
+Node* Parser::postfix_expr() { return section_expression(); }
 Node* Parser::primary_expr() {
   if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
     Node* node = new Node();
@@ -317,6 +317,22 @@ Node* Parser::declaration() {
   return constant_expr();
 }
 
+Node* Parser::section_expression() {
+  Node* node = primary_expr();
+  while (true) {
+    if (node == nullptr) {
+      return node;
+    }
+    if (tokenizer.consume(Tokenizer::SECTION_OP_TOKEN)) {
+      Tokenizer::TokenObj token = tokenizer.get_last_token();
+      node = create_node_by_lr(SECTION_EXPRESSION, node, primary_expr());
+      node->token = token;
+    } else {
+      return node;
+    }
+  }
+}
+
 Node* Parser::selection_statement() {
   if (!tokenizer.consume(Tokenizer::IF_OP_TOKEN)) {
     return nullptr;
@@ -349,14 +365,26 @@ Node* Parser::selection_statement() {
   return node;
 }
 Node* Parser::iteration_statement() {
-  if (!tokenizer.consume(Tokenizer::WHILE_OP_TOKEN)) {
+  bool for_flag = false;
+  if (tokenizer.consume(Tokenizer::FOR_OP_TOKEN)) {
+    for_flag = true;
+  } else if (!tokenizer.consume(Tokenizer::WHILE_OP_TOKEN)) {
     return nullptr;
   }
   Node* node = new Node(ITERATION_STATEMENT);
   node->token = tokenizer.get_last_token();
 
   if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
-    node->children.push_back(constant_expr());
+    if (!for_flag) {
+      node->children.push_back(constant_expr());
+    } else {
+      node->children.push_back(constant_expr());
+      if (!tokenizer.consume(Tokenizer::ANY_TOKEN) ||
+          tokenizer.get_last_token().op != "in") {
+        throw;
+      }
+      node->children.push_back(constant_expr());
+    }
     if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
       throw;
     }

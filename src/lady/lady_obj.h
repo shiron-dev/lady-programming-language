@@ -7,7 +7,14 @@
 #include "func.h"
 
 namespace Lady {
-enum LadyValueType { LADY_NUM, LADY_STRING, LADY_BOOL, LADY_ANY_TYPE };
+enum LadyValueType {
+  LADY_NUM,
+  LADY_STRING,
+  LADY_BOOL,
+  LADY_EX,
+  LADY_OBJ,
+  LADY_ANY_TYPE
+};
 class LadyValue {
  private:
   std::byte* data;
@@ -25,22 +32,19 @@ class LadyValue {
   LadyValue(const LadyValue& value);
   ~LadyValue();
   void set_type(LadyValueType type);
+  void set_type(std::string type);
   LadyValueType get_type() const;
+  std::string get_type_ex() const;
   double get_num() const;
   void set_num(double num);
   std::string get_to_str() const;
   void set_str(std::string str);
   bool get_bool() const;
   void set_bool(bool flag);
+  std::vector<LadyObject*> children;
 };
 
-enum LadyObjectType {
-  LADY_VALUE,
-  LADY_LITERAL,
-  LADY_FUNC,
-  LADY_OBJ,
-  LADY_NONE
-};
+enum LadyObjectType { LADY_VALUE, LADY_LITERAL, LADY_FUNC, LADY_NONE };
 class LadyObject {
  private:
   LadyObjectType type;
@@ -52,7 +56,6 @@ class LadyObject {
   explicit LadyObject(LadyObjectType type);
   LadyObject(const LadyObject& obj);
   ~LadyObject();
-  std::vector<LadyObject*> children;
   LadyObjectType get_type();
   LadyValue* get_value();
   LadyFuncObject* get_func();

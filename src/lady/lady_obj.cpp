@@ -32,6 +32,9 @@ LadyValue::~LadyValue() {
   if (data_length != 0) {
     delete data;
   }
+  for (LadyObject *obj : children) {
+    delete obj;
+  }
 }
 void LadyValue::delete_data_safe() {
   if (data_length != 0) {
@@ -40,7 +43,12 @@ void LadyValue::delete_data_safe() {
   }
 }
 void LadyValue::set_type(LadyValueType type) { this->type = type; }
+void LadyValue::set_type(std::string type) {
+  this->type = LADY_EX;
+  this->type_ex = type;
+}
 LadyValueType LadyValue::get_type() const { return type; }
+std::string LadyValue::get_type_ex() const { return type_ex; }
 double LadyValue::get_num() const {
   if (type == LADY_NUM && data_length >= 1) {
     union {
@@ -172,9 +180,6 @@ LadyObject::~LadyObject() {
   }
   if (func != nullptr) {
     delete func;
-  }
-  for (LadyObject *obj : children) {
-    delete obj;
   }
 }
 LadyObjectType LadyObject::get_type() { return type; }

@@ -31,6 +31,8 @@ std::string get_operator_from_type(TokenType op_type) {
       return ">";
     case EX_OP_TOKEN:
       return "!";
+    case SECTION_OP_TOKEN:
+      return "...";
     case IF_OP_TOKEN:
       return "if";
     case COLON_OP_TOKEN:
