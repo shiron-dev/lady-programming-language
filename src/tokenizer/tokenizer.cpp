@@ -140,6 +140,8 @@ void Tokenizer::split_token() {
   for (std::pair<bool, TokenObj> split_token : split_vector) {
     token_vector.push_back(split_token.second);
   }
+
+  token_vector.push_back(TokenObj{EOF_TOKEN});
 }
 
 bool Tokenizer::consume(TokenType type) {

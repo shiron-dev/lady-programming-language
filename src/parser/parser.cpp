@@ -64,34 +64,24 @@ Node* Parser::scope_unit() {
 
   while (tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
   }
-
-  std::stack<std::pair<int, Node*>> scope_stack;
-  scope_stack.push({tokenizer.get_token_at_by_current(0).indent_no, root_node});
+  int top_indent = tokenizer.get_token_at_by_current(0).indent_no;
   root_node->type = SCOPE_UNIT;
   while (true) {
     while (tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
     }
 
-    if (scope_stack.top().first <
-        tokenizer.get_token_at_by_current(0).indent_no) {
-      Node* tmp = new Node();
-      tmp->type = SCOPE_UNIT;
-      scope_stack.top().second->children.push_back(tmp);
-      scope_stack.push({tokenizer.get_token_at_by_current(0).indent_no, tmp});
+    if (top_indent < tokenizer.get_token_at_by_current(0).indent_no) {
+      root_node->children.push_back(scope_unit());
     }
-    while (tokenizer.get_token_at_by_current(0).indent_no <
-           scope_stack.top().first) {
-      scope_stack.pop();
-      if (scope_stack.empty()) {
-        return root_node;
-      }
+    if (tokenizer.get_token_at_by_current(0).indent_no < top_indent) {
+      break;
     }
 
     Node* node = statement();
 
-    scope_stack.top().second->children.push_back(node);
+    root_node->children.push_back(node);
 
-    if (!tokenizer.consume(Tokenizer::NEW_LINE_TOKEN)) {
+    if (tokenizer.consume(Tokenizer::EOF_TOKEN)) {
       break;
     }
   }

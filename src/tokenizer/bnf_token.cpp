@@ -49,6 +49,7 @@ std::string get_operator_from_type(TokenType op_type) {
       return " ";
     case NEW_LINE_TOKEN:
     case ANY_TOKEN:
+    case EOF_TOKEN:
     default:
       return "";
   }

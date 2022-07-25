@@ -28,7 +28,8 @@ enum TokenType {
   FOR_OP_TOKEN,
   SPACE_TOKEN,
   NEW_LINE_TOKEN,
-  ANY_TOKEN
+  ANY_TOKEN,
+  EOF_TOKEN
 };
 std::string get_operator_from_type(TokenType op_type);
 }  // namespace Tokenizer
