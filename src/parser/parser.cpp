@@ -106,7 +106,7 @@ Node* Parser::statement() {
 
   node = new Node();
   node->type = EXPRESSION_STATEMENT;
-  node->children.push_back(direct_declarator());
+  node->children.push_back(function_definition());
   return node;
 }
 
@@ -211,6 +211,10 @@ Node* Parser::primary_expr() {
     tokenizer.consume(Tokenizer::DOUBLE_QUOTE_OP_TOKEN);
     return node;
   }
+  Node* d_node = direct_declarator();
+  if (d_node != nullptr) {
+    return d_node;
+  }
   if (tokenizer.consume(Tokenizer::ANY_TOKEN)) {
     Node* node = new Node();
     node->type = PRIMARY_EXPRESSION;
@@ -252,7 +256,7 @@ Node* Parser::assignment_expression() {
       var_node->token = tokenizer.get_token_at_by_current(-2);
       Tokenizer::TokenObj assign_token = tokenizer.get_last_token();
       Node* node = create_node_by_lr(ASSIGNMENT_EXPRESSION, var_node,
-                                     direct_declarator());
+                                     function_definition());
       node->token = assign_token;
       return node;
     } else {
@@ -283,7 +287,7 @@ Node* Parser::direct_declarator() {
       tokenizer.token_it_back();
     }
   }
-  return function_definition();
+  return nullptr;
 }
 Node* Parser::param_type_list() {
   Node* node = new Node();
@@ -299,7 +303,7 @@ Node* Parser::param_type_list() {
 Node* Parser::param_declaration() {
   Node* node = new Node();
   node->type = PARAMETER_DECLARATION;
-  node->children.push_back(direct_declarator());
+  node->children.push_back(function_definition());
   return node;
 }
 Node* Parser::function_definition() {
@@ -442,7 +446,7 @@ Node* Parser::jump_statement() {
 
   Node* node = new Node(JUMP_STATEMENT);
   node->token = tokenizer.get_last_token();
-  node->children.push_back(direct_declarator());
+  node->children.push_back(function_definition());
   return node;
 }
 
