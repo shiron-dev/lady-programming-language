@@ -36,6 +36,7 @@ class Parser {
   Node* section_expression();
   Node* selection_statement();
   Node* iteration_statement();
+  Node* jump_statement();
 
  public:
   explicit Parser(Tokenizer::Tokenizer tokenizer);

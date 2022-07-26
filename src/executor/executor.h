@@ -19,6 +19,7 @@ bool is_value_in_scope(const Lady::ScopeObj& scope, std::string var_name);
 
 class Executor {
  private:
+  std::stack<bool> is_jump_stack;
   std::vector<Lady::ScopeObj> scope_obj_stack;
   LadyObject* node_runner(Parser::Node* node);
   LadyObject* run_scope(Parser::Node* node, bool is_scope_create = true,

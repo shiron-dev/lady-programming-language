@@ -99,6 +99,11 @@ Node* Parser::statement() {
     return node;
   }
 
+  node = jump_statement();
+  if (node != nullptr) {
+    return node;
+  }
+
   node = new Node();
   node->type = EXPRESSION_STATEMENT;
   node->children.push_back(direct_declarator());
@@ -190,7 +195,6 @@ Node* Parser::primary_expr() {
     if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
       std::cout << "NO BRACKETS ERROR" << std::endl;
     }
-    std::cout << "DEBUG:::PRIMARY" << std::endl;
     return node;
   }
   if (tokenizer.consume(Tokenizer::DOUBLE_QUOTE_OP_TOKEN)) {
@@ -425,6 +429,20 @@ Node* Parser::iteration_statement() {
     tokenizer.token_it_back();
   }
 
+  return node;
+}
+Node* Parser::jump_statement() {
+  if (!tokenizer.consume(Tokenizer::ANY_TOKEN)) {
+    return nullptr;
+  }
+  if (tokenizer.get_last_token().op != "return") {
+    tokenizer.token_it_back();
+    return nullptr;
+  }
+
+  Node* node = new Node(JUMP_STATEMENT);
+  node->token = tokenizer.get_last_token();
+  node->children.push_back(direct_declarator());
   return node;
 }
 

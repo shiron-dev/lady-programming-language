@@ -51,7 +51,7 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
     return node_runner(node->children[0]);
   }
   if (type == Parser::SCOPE_UNIT) {
-    run_scope(node);
+    return run_scope(node);
   }
   if (type == Parser::DECLARATION) {
     return declaration(node);
@@ -118,6 +118,12 @@ LadyObject* Executor::node_runner(Parser::Node* node) {
       return last_obj;
     }
   }
+  if (type == Parser::JUMP_STATEMENT) {
+    is_jump_stack.top() = true;
+    if (node->token.op == "return") {
+      return node_runner(node->children[0]);
+    }
+  }
   if (type == Parser::SECTION_EXPRESSION) {
     return run_section_expr(node);
   }
@@ -139,7 +145,11 @@ LadyObject* Executor::run_scope(Parser::Node* node, bool is_scope_create,
   for (Parser::Node* c_node : node->children) {
     delete last_obj;
     last_obj = node_runner(c_node);
+    if (!is_jump_stack.empty() && is_jump_stack.top()) {
+      break;
+    }
   }
+
   if (is_scope_delete) {
     delete_top_scope_obj();
   }
@@ -246,6 +256,7 @@ LadyObject* Executor::run_func(Parser::Node* node) {
   if (node->children.size() != 0) {
     args = node_runner(node->children[0]);
   }
+  is_jump_stack.push(false);
   Lady::BuiltIn::BuiltInFuncType builtin_type =
       Lady::BuiltIn::get_builtin_func_type_by_name(node->token.op);
   LadyObject* ret = new LadyObject(Lady::LADY_NONE);
@@ -267,6 +278,7 @@ LadyObject* Executor::run_func(Parser::Node* node) {
     }
 
     ret = run_scope(func_obj->get_func()->get_ast_node(), false);
+
     if (func_obj != nullptr) {
       delete func_obj;
     }
@@ -275,9 +287,12 @@ LadyObject* Executor::run_func(Parser::Node* node) {
     }
   }
 
+  is_jump_stack.pop();
+
   if (args != nullptr) {
     delete args;
   }
+
   return ret;
 }
 

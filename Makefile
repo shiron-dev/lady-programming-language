@@ -68,3 +68,6 @@ sample3: $(EXENAME)
 .PHONY: sample4
 sample4: $(EXENAME)
 	./$(EXENAME)$(EXEEXT) samples/fizzbuzz.lady
+.PHONY: sample5
+sample5: $(EXENAME)
+	./$(EXENAME)$(EXEEXT) samples/fibo.lady

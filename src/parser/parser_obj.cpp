@@ -79,6 +79,8 @@ std::string get_str_from_node_type(NodeType type) {
       return "selection-statement";
     case ITERATION_STATEMENT:
       return "iteration-statement";
+    case JUMP_STATEMENT:
+      return "jump_statement";
     default:
       return "unknown";
   }
