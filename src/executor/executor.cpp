@@ -141,11 +141,7 @@ LadyObject* Executor::run_scope(Parser::Node* node, bool is_scope_create,
     last_obj = node_runner(c_node);
   }
   if (is_scope_delete) {
-    Lady::ScopeObj scope = scope_obj_stack.back();
-    scope_obj_stack.pop_back();
-    for (std::pair<std::string, LadyObject*> obj : scope.local_obj_list) {
-      delete obj.second;
-    }
+    delete_top_scope_obj();
   }
   return last_obj;
 }
@@ -260,6 +256,7 @@ LadyObject* Executor::run_func(Parser::Node* node) {
     delete func;
   } else {
     LadyObject* func_obj = new LadyObject(*get_variable(node->token.op));
+    size_t last_scope_size = scope_obj_stack.size();
     scope_obj_stack.push_back(Lady::ScopeObj());
     if (args != nullptr) {
       for (size_t i = 0; i < args->get_value()->children.size(); i++) {
@@ -272,6 +269,9 @@ LadyObject* Executor::run_func(Parser::Node* node) {
     ret = run_scope(func_obj->get_func()->get_ast_node(), false);
     if (func_obj != nullptr) {
       delete func_obj;
+    }
+    while (last_scope_size < scope_obj_stack.size()) {
+      delete_top_scope_obj();
     }
   }
 
@@ -359,6 +359,13 @@ void Executor::set_variable(std::string var_name, LadyObject* obj) {
     }
   }
   throw;
+}
+void Executor::delete_top_scope_obj() {
+  Lady::ScopeObj scope = scope_obj_stack.back();
+  for (std::pair<std::string, LadyObject*> obj : scope.local_obj_list) {
+    delete obj.second;
+  }
+  scope_obj_stack.pop_back();
 }
 
 LadyObject* Executor::func_def(Parser::Node* node) {

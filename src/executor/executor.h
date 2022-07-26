@@ -34,6 +34,7 @@ class Executor {
   LadyObject* get_variable(std::string var_name);
   LadyObject* func_def(Parser::Node* node);
   void set_variable(std::string var_name, LadyObject* obj);
+  void delete_top_scope_obj();
 
  public:
   Executor();
