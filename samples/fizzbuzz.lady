@@ -8,4 +8,5 @@ fun fizzbuzz(var n):
       print("buzz")
     else:
       print(i)
-fizzbuzz(20)
+print("How many times to display FizzBuzz?")
+fizzbuzz(input())

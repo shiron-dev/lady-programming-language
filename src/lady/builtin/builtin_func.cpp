@@ -20,9 +20,16 @@ LadyBuiltInFuncInput::~LadyBuiltInFuncInput() {}
 LadyObject *LadyBuiltInFuncInput::run_func(LadyObject *args) {
   std::string str;
   std::getline(std::cin, str);
+  char *endptr;
+  double d = strtol(str.c_str(), &endptr, 10);
   LadyObject *obj = new LadyObject(Lady::LADY_VALUE);
-  obj->get_value()->set_type(Lady::LADY_STRING);
-  obj->get_value()->set_str(str);
+  if (str.c_str() != endptr) {
+    obj->get_value()->set_type(Lady::LADY_NUM);
+    obj->get_value()->set_num(d);
+  } else {
+    obj->get_value()->set_type(Lady::LADY_STRING);
+    obj->get_value()->set_str(str);
+  }
   return obj;
 }
 
