@@ -145,6 +145,18 @@ std::string LadyValue::get_to_str() const {
       return "false";
     }
   }
+  if (type == LADY_OBJ || type == LADY_EX) {
+    printf("[");
+    bool is_start = true;
+    for (LadyObject *obj : children) {
+      if (!is_start) {
+        printf(",");
+      }
+      is_start = false;
+      printf(" %s", obj->get_value()->get_to_str().c_str());
+    }
+    printf("]");
+  }
   return "";
 }
 
