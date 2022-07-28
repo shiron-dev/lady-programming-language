@@ -73,8 +73,8 @@ LadyObject *LadyBuiltInFuncCastToString::run_func(LadyObject *args) {
   if (obj->get_value()->get_type() == LADY_NUM) {
     if (std::floor(obj->get_value()->get_num()) ==
         obj->get_value()->get_num()) {
-      ret->get_value()->set_str(std::to_string(
-          static_cast<long long int>(obj->get_value()->get_num())));
+      ret->get_value()->set_str(
+          std::to_string(static_cast<int64_t>(obj->get_value()->get_num())));
     } else {
       ret->get_value()->set_str(std::to_string(obj->get_value()->get_num()));
     }
