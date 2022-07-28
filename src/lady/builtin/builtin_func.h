@@ -11,17 +11,21 @@
 
 namespace Lady {
 namespace BuiltIn {
-enum BuiltInFuncType { NONE, PRINT, INPUT };
+enum BuiltInFuncType { NONE, PRINT, INPUT, CAST_NUM, CAST_STRING };
 class LadyBuiltInFuncPrint : public LadyFuncObject {
  public:
-  LadyBuiltInFuncPrint();
-  ~LadyBuiltInFuncPrint();
   LadyObject *run_func(LadyObject *args);
 };
 class LadyBuiltInFuncInput : public LadyFuncObject {
  public:
-  LadyBuiltInFuncInput();
-  ~LadyBuiltInFuncInput();
+  LadyObject *run_func(LadyObject *args);
+};
+class LadyBuiltInFuncCastToNum : public LadyFuncObject {
+ public:
+  LadyObject *run_func(LadyObject *args);
+};
+class LadyBuiltInFuncCastToString : public LadyFuncObject {
+ public:
   LadyObject *run_func(LadyObject *args);
 };
 LadyFuncObject *get_lady_builtin_func(BuiltInFuncType func_type);

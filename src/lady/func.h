@@ -7,6 +7,8 @@
 
 #include "../parser/parser.h"
 
+#define LADY_RET_ERROR nullptr
+
 namespace Lady {
 // プロトタイプ宣言
 class LadyObject;
