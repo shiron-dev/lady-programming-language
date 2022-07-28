@@ -396,7 +396,11 @@ Node* Parser::selection_statement() {
 
   if (tokenizer.consume(Tokenizer::ELSE_OP_TOKEN)) {
     if (!tokenizer.consume(Tokenizer::COLON_OP_TOKEN)) {
-      throw;
+      if (!tokenizer.consume(Tokenizer::IF_OP_TOKEN)) {
+        throw;
+      } else {
+        tokenizer.token_it_back();
+      }
     }
     node->children.push_back(scope_unit());
     tokenizer.token_it_back();

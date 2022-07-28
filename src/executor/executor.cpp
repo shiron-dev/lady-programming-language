@@ -293,7 +293,7 @@ LadyObject* Executor::run_func(Parser::Node* node) {
     delete args;
   }
   if (ret == nullptr) {
-    std::cout << "Function running error." << std::endl;
+    // std::cout << "Function running error." << std::endl;
   }
 
   return ret;
