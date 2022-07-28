@@ -318,20 +318,15 @@ Node* Parser::function_definition() {
       if (!tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
         throw;
       }
-      Node* arg_node = new Node(PARAMETER_TYPE_LIST);
-      node->children.push_back(arg_node);
-      while (true) {
-        Node* c_node = new Node(PARAMETER_DECLARATION);
-        c_node->children.push_back(declaration());
-
-        arg_node->children.push_back(c_node);
-
-        if (!tokenizer.consume(Tokenizer::COMMA_OP_TOKEN)) {
-          break;
+      if (tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
+        Node* arg_node = new Node(PARAMETER_TYPE_LIST);
+        node->children.push_back(arg_node);
+      } else {
+        Node* arg_node = param_type_list();
+        node->children.push_back(arg_node);
+        if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
+          throw;
         }
-      }
-      if (!tokenizer.consume(Tokenizer::BRACKETS_R_OP_TOKEN)) {
-        throw;
       }
 
       if (tokenizer.consume(Tokenizer::COLON_OP_TOKEN)) {
