@@ -16,4 +16,5 @@ bool is_num(std::string str) {
   }
   return true;
 }
+
 }  // namespace utility

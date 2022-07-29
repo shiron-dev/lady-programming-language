@@ -1,21 +1,32 @@
 #include <iostream>
+#include <map>
 #include <stack>
+#include <utility>
 
+#include "command.h"
+#include "common/utility.h"
 #include "executor/executor.h"
 #include "file_io.h"
 #include "parser/parser.h"
 
-int main(int argc, char *argv[]) {
-  std::string file_data = "print(\"Hello,lady!\")";
-  std::string file_name;
-  if (2 <= argc) {
-    file_data = file_io::get_file_data(argv[1]);
-    file_name = argv[1];
+int main(int argc, char* argv[]) {
+  auto options = Command::get_command_option_map(argc, argv);
+
+  std::string file_data = "";
+  std::string file_name = "";
+  if (utility::has_in_map(options, Command::FILE_NAME)) {
+    file_name = options[Command::FILE_NAME];
+    file_data = file_io::get_file_data(file_name);
+  }
+  if (file_data == "") {
+    return 0;
   }
   Parser::Parser parser =
       Parser::Parser(Tokenizer::Tokenizer(file_data, file_name));
-  Parser::Node *root_node = parser.get_parse_node();
-  Parser::print_node(root_node);
+  Parser::Node* root_node = parser.get_parse_node();
+  if (utility::has_in_map(options, Command::DISPLAY_AST)) {
+    Parser::print_node(root_node);
+  }
   Executor::Executor executor;
   executor.run_ast(root_node);
   delete root_node;

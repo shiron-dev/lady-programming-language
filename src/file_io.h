@@ -4,7 +4,7 @@
 #include <string>
 
 namespace file_io {
-std::string get_file_data(char* url);
+std::string get_file_data(std::string url);
 std::string remove_eof(std::string str);
 }  // namespace file_io
 

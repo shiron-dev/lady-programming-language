@@ -4,7 +4,7 @@
 #include <iostream>
 
 namespace file_io {
-std::string get_file_data(char *url) {
+std::string get_file_data(std::string url) {
   std::ifstream ifs(url);
   std::string str;
   std::string ret = "";
