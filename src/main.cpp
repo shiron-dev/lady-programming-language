@@ -18,7 +18,9 @@ int main(int argc, char* argv[]) {
     file_name = options[Command::FILE_NAME];
     file_data = file_io::get_file_data(file_name);
   }
+
   if (file_data == "") {
+    std::cout << "No input file." << std::endl;
     return 0;
   }
   Parser::Parser parser =

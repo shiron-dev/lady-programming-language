@@ -4,7 +4,7 @@ namespace Command {
 std::map<OptionType, std::string> get_command_option_map(int argc,
                                                          char* argv[]) {
   std::map<OptionType, std::string> ret;
-  for (int i = 0; i < argc; i++) {
+  for (int i = 1; i < argc; i++) {
     if (argv[i][0] == '-' && argv[i][1] != '\0') {
       int j = argv[i][1] == '-' ? 1 : 0;
       std::string option_name = "";
