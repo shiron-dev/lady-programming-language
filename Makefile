@@ -17,11 +17,14 @@ SOURCES  = $(foreach dir, $(SRCDIRS), $(wildcard $(dir)/*.cpp))
 OBJDIRS  = $(SOURCES:$(SRCDIR)/%=%)
 OBJECTS  = $(addprefix $(OBJDIR)/, $(OBJDIRS:.cpp=.o))
 
+# debug
+# $(warning )
+
 ifeq ($(OS),Windows_NT)
   EXEEXT = .exe
 else
 	ifeq ($(OS),)
-  	EXEEXT = .out
+  	EXEEXT = 
 	endif
 endif
 
