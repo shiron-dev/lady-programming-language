@@ -9,7 +9,7 @@ namespace BuiltIn {
 LadyObject *LadyBuiltInFuncPrint::run_func(LadyObject *args) {
   std::string str = "";
   for (LadyObject *obj : args->get_value()->children) {
-    str += obj->get_value()->get_to_str() + " ";
+    str += (str == "" ? "" : " ") + obj->get_value()->get_to_str();
   }
   printf("%s\n", str.c_str());
   LadyObject *ret = new LadyObject(LADY_NONE);

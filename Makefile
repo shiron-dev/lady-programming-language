@@ -55,6 +55,7 @@ run: $(EXENAME)
 #make test
 .PHONY: test
 test: lint $(EXENAME)
+	python3 src/test/test.py
 
 #make clean
 .PHONY: clean

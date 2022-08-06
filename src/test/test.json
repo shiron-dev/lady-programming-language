@@ -1,0 +1,28 @@
+{
+  "test": [
+    {
+      "file": "samples/hello.lady",
+      "match": "Hello, Lady!\n2+20/2= 2 (2+20)/2= 0"
+    },
+    {
+      "file": "samples/if.lady",
+      "input": "y",
+      "match": "Am I a lady? y/n\nYes!!! I'm a super lady."
+    },
+    {
+      "file": "samples/loop.lady",
+      "input": "n",
+      "match": "0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10"
+    },
+    {
+      "file": "samples/fizzbuzz.lady",
+      "input": "15",
+      "match": "How many times to display FizzBuzz?\n1\n2\nfizz\n4\nbuzz\nfizz\n7\n8\nfizz\nbuzz\n11\nfizz\n13\n14\nfizzbuzz"
+    },
+    {
+      "file": "samples/fibo.lady",
+      "input": "15",
+      "match": "How many items to display Fibonacci?\n1 1\n2 1\n3 2\n4 3\n5 5\n6 8\n7 13\n8 21\n9 34\n10 55\n11 89\n12 144\n13 233\n14 377\n15 610"
+    }
+  ]
+}
