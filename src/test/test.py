@@ -10,6 +10,7 @@ with open(json_url, "r") as f:
 
     make_all = subprocess.run(["make", "all"])
     if make_all.returncode != 0:
+        print("Compile error")
         exit(1)
 
     for testcase in test_data["test"]:
@@ -21,6 +22,7 @@ with open(json_url, "r") as f:
         ret = subprocess.run(
             ["./lady", arg_file], capture_output=True, text=True, input=input_str)
         if ret.returncode != 0:
+            print("runtime error", arg_file, input_str)
             exit(1)
         flag = True
         match_lines = str(testcase["match"]).splitlines()
