@@ -60,7 +60,7 @@ test: lint $(EXENAME)
 #make clean
 .PHONY: clean
 clean: 
-	-@rm -r $(EXEDIR)/* 
+	-@rm -r $(EXEDIR)/* ./$(EXENAME)$(EXEEXT)
 
 #make sample
 .PHONY: sample1
