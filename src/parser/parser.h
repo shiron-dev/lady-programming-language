@@ -32,7 +32,6 @@ class Parser {
   Node* param_declaration();
   Node* function_definition();
   Node* declaration();
-  Node* init_declarator();
   Node* section_expression();
   Node* selection_statement();
   Node* iteration_statement();
