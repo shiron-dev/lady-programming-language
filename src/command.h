@@ -6,7 +6,7 @@
 #include <utility>
 
 namespace Command {
-enum OptionType { DISPLAY_AST, FILE_NAME, NOT_FOUND };
+enum OptionType { DISPLAY_AST, NOT_EXECUTOR, FILE_NAME, NOT_FOUND };
 
 std::map<OptionType, std::string> get_command_option_map(int argc,
                                                          char* argv[]);

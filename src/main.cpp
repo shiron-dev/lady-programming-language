@@ -30,7 +30,9 @@ int main(int argc, char* argv[]) {
     Parser::print_node(root_node);
   }
   Executor::Executor executor;
-  executor.run_ast(root_node);
+  if (!utility::has_in_map(options, Command::NOT_EXECUTOR)) {
+    executor.run_ast(root_node);
+  }
   delete root_node;
 
   return 0;

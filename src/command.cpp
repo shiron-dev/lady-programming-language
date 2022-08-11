@@ -21,6 +21,13 @@ std::map<OptionType, std::string> get_command_option_map(int argc,
       if (option_name == "ast") {
         option_type = DISPLAY_AST;
       }
+      if (option_name == "ast-only") {
+        option_type = DISPLAY_AST;
+        ret[NOT_EXECUTOR] = option_value;
+      }
+      if (option_name == "not-run") {
+        option_type = NOT_EXECUTOR;
+      }
 
       ret[option_type] = option_value;
     } else {
