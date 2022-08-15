@@ -23,10 +23,28 @@ std::string get_str_from_node_type(NodeType type) {
   switch (type) {
     case TRANSLATION_UNIT:
       return "translation-unit";
-    case DIRECT_DECLARATOR:
-      return "direct-declarator";
-    case CONSTANT_EXPRESSION:
-      return "constant-expression";
+    case SCOPE_UNIT:
+      return "scope-unit";
+    case STATEMENT:
+      return "statement";
+    case EXPRESSION_STATEMENT:
+      return "expression-statement";
+    case SELECTION_STATEMENT:
+      return "selection-statement";
+    case ITERATION_STATEMENT:
+      return "iteration-statement";
+    case JUMP_STATEMENT:
+      return "jump-statement";
+    case EXPRESSION:
+      return "expression";
+    case EXTERNAL_DECLARATION:
+      return "external-declaration";
+    case ASSIGNMENT_EXPRESSION:
+      return "assignment-expression";
+    case SECTION_EXPRESSION:
+      return "section-expression";
+    case CONDITIONAL_EXPRESSION:
+      return "conditional-expression";
     case LOGICAL_OR_EXPRESSION:
       return "logical-or-expression";
     case LOGICAL_AND_EXPRESSION:
@@ -39,48 +57,34 @@ std::string get_str_from_node_type(NodeType type) {
       return "additive-expression";
     case MULTIPLICATIVE_EXPRESSION:
       return "multiplicative-expression";
-    case CAST_EXPRESSION:
-      return "cast-expression";
-    case UNARY_EXPRESSION:
-      return "unary-expression";
     case POSTFIX_EXPRESSION:
       return "postfix-expression";
+    case CALL_EXPRESSION:
+      return "call-expression";
     case PRIMARY_EXPRESSION:
       return "primary-expression";
-    case NUMBER_LITERAL:
-      return "number-literal";
-    case STRING_LITERAL:
-      return "string-literal";
-    case BOOL_LITERAL:
-      return "bool-literal";
+    case PARAMETER_LIST:
+      return "parameter-list";
+    case PARAMETER:
+      return "parameter";
+    case IDENTIFIER:
+      return "identifier";
     case CONSTANT:
       return "constant";
-    case PARAMETER_TYPE_LIST:
-      return "parameter-type-list";
-    case PARAMETER_DECLARATION:
-      return "parameter-declaration";
-    case DECLARATION:
-      return "declaration";
-    case FUNCTION_DEFINITION:
-      return "function-definition";
-    case VARIABLE_IDENTIFIER:
-      return "variable-identifier";
-    case ASSIGNMENT_EXPRESSION:
-      return "assignment-expression";
     case COMMENT:
       return "comment";
-    case SECTION_EXPRESSION:
-      return "section-expression";
-    case SCOPE_UNIT:
-      return "scope-unit";
-    case EXPRESSION_STATEMENT:
-      return "expression-statement";
-    case SELECTION_STATEMENT:
-      return "selection-statement";
-    case ITERATION_STATEMENT:
-      return "iteration-statement";
-    case JUMP_STATEMENT:
-      return "jump_statement";
+    case NUMBER_CONSTANT:
+      return "number-constant";
+    case STRING_CONSTANT:
+      return "string-constant";
+    case FUNCTION_DEFINITION:
+      return "function-definition";
+    case PARAMETER_TYPE_LIST:
+      return "parameter-type-list";
+    case PARAMETER_TYPE:
+      return "parameter-type";
+    case VARIABLE_DECLARATION:
+      return "variable-declaration";
     default:
       return "unknown";
   }

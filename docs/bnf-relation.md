@@ -31,7 +31,7 @@ constant --> number-constant
 constant --> string-constant
 
 external-declaration --> function-definition
-external-declaration --> declaration
+external-declaration --> variable-declaration
 function-definition --> parameter-type-list
 parameter-type-list --> parameter-type
 parameter-type --> variable-declaration

@@ -10,6 +10,9 @@ Tokenizer::Tokenizer(std::string code_str, std::string file_name)
     for (TokenObj token : token_vector) {
       std::cout << get_operator_from_type(token.type) << "<:::::::::>" <<
     token.op
+                << "|\t" << token.code_place.file_name << ":"
+                << token.code_place.line_no << ":" <<
+    token.code_place.line_str_no
                 << std::endl;
     }
     */
@@ -123,17 +126,13 @@ void Tokenizer::split_token() {
   pre_split();
 
   const TokenType split_token_array[] = {
-      COMMENT_OP_TOKEN,    ADD_OP_TOKEN,
-      SUB_OP_TOKEN,        MUL_OP_TOKEN,
-      DIV_OP_TOKEN,        MOD_OP_TOKEN,
-      BRACKETS_L_OP_TOKEN, BRACKETS_R_OP_TOKEN,
-      COMMA_OP_TOKEN,      DOUBLE_QUOTE_OP_TOKEN,
-      VARIABLE_OP_TOKEN,   EQ_OP_TOKEN,
-      LT_OP_TOKEN,         GT_OP_TOKEN,
-      EX_OP_TOKEN,         SECTION_OP_TOKEN,
-      IF_OP_TOKEN,         COLON_OP_TOKEN,
-      ELSE_OP_TOKEN,       WHILE_OP_TOKEN,
-      FOR_OP_TOKEN,        SPACE_TOKEN};
+      COMMENT_OP_TOKEN,      ADD_OP_TOKEN,        SUB_OP_TOKEN,
+      MUL_OP_TOKEN,          DIV_OP_TOKEN,        MOD_OP_TOKEN,
+      BRACKETS_L_OP_TOKEN,   BRACKETS_R_OP_TOKEN, COMMA_OP_TOKEN,
+      DOUBLE_QUOTE_OP_TOKEN, EQ_OP_TOKEN,         LT_OP_TOKEN,
+      GT_OP_TOKEN,           EX_OP_TOKEN,         QU_OP_TOKEN,
+      OR_OP_TOKEN,           AND_OP_TOKEN,        SECTION_OP_TOKEN,
+      COLON_OP_TOKEN,        DOT_OP_TOKEN,        SPACE_TOKEN};
   for (TokenType t_type : split_token_array) {
     split_code_by_token_type(t_type);
   }
@@ -146,7 +145,8 @@ void Tokenizer::split_token() {
 
 bool Tokenizer::consume(TokenType type) {
   if (token_vector.size() == 0 || current_token_it >= token_vector.size()) {
-    return false;
+    printf("tokenizer consume error");
+    throw;
   }
   while (token_vector[current_token_it].type == SPACE_TOKEN) {
     current_token_it++;
@@ -204,5 +204,14 @@ void Tokenizer::token_it_back() {
     current_token_it--;
   }
 }
+
+TokenObj Tokenizer::get_code_place_as_token() {
+  TokenObj ret = token_vector[current_token_it];
+  ret.op = "";
+  return ret;
+}
+
+size_t Tokenizer::get_tokenizer_it() { return current_token_it; }
+void Tokenizer::set_tokenizer_it(size_t it) { current_token_it = it; }
 
 }  // namespace Tokenizer

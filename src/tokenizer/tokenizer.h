@@ -15,7 +15,7 @@ struct CodePlace {
   int line_str_no = 1;
 };
 struct TokenObj {
-  TokenType type;
+  TokenType type = EOF_TOKEN;
   std::string op;
   int indent_no;
   CodePlace code_place;
@@ -39,6 +39,9 @@ class Tokenizer {
   TokenObj get_last_token(bool can_space = false);
   TokenObj get_token_at_by_current(size_t it);
   void token_it_back();
+  TokenObj get_code_place_as_token();
+  size_t get_tokenizer_it();
+  void set_tokenizer_it(size_t it);
 };
 }  // namespace Tokenizer
 
