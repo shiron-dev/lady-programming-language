@@ -2,6 +2,7 @@
 #define SRC_LADY_LADY_OBJ_H_
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "func.h"
@@ -13,6 +14,7 @@ enum LadyValueType {
   LADY_BOOL,
   LADY_EX,
   LADY_OBJ,
+  LADY_LIST,
   LADY_ANY_TYPE
 };
 class LadyValue {
@@ -41,7 +43,7 @@ class LadyValue {
   void set_str(std::string str);
   bool get_bool() const;
   void set_bool(bool flag);
-  std::vector<LadyObject*> children;
+  std::vector<std::pair<std::string, LadyObject*>> children;
 };
 
 enum LadyObjectType { LADY_VALUE, LADY_LITERAL, LADY_FUNC, LADY_NONE };

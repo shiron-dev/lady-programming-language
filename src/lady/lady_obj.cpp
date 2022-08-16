@@ -32,8 +32,8 @@ LadyValue::~LadyValue() {
   if (data_length != 0) {
     delete data;
   }
-  for (LadyObject *obj : children) {
-    delete obj;
+  for (auto obj : children) {
+    delete obj.second;
   }
 }
 void LadyValue::delete_data_safe() {
@@ -145,17 +145,30 @@ std::string LadyValue::get_to_str() const {
       return "false";
     }
   }
-  if (type == LADY_OBJ || type == LADY_EX) {
+  if (type == LADY_LIST) {
     printf("[");
     bool is_start = true;
-    for (LadyObject *obj : children) {
+    for (auto obj : children) {
       if (!is_start) {
         printf(",");
       }
       is_start = false;
-      printf(" %s", obj->get_value()->get_to_str().c_str());
+      printf(" %s", obj.second->get_value()->get_to_str().c_str());
     }
     printf("]");
+  }
+  if (type == LADY_OBJ || type == LADY_EX) {
+    printf("{");
+    bool is_start = true;
+    for (auto obj : children) {
+      if (!is_start) {
+        printf(",");
+      }
+      is_start = false;
+      printf(" %s:%s", obj.first.c_str(),
+             obj.second->get_value()->get_to_str().c_str());
+    }
+    printf("}");
   }
   return "";
 }

@@ -8,8 +8,8 @@ namespace Lady {
 namespace BuiltIn {
 LadyObject *LadyBuiltInFuncPrint::run_func(LadyObject *args) {
   std::string str = "";
-  for (LadyObject *obj : args->get_value()->children) {
-    str += (str == "" ? "" : " ") + obj->get_value()->get_to_str();
+  for (auto obj : args->get_value()->children) {
+    str += (str == "" ? "" : " ") + obj.second->get_value()->get_to_str();
   }
   printf("%s\n", str.c_str());
   LadyObject *ret = new LadyObject(LADY_NONE);
@@ -64,7 +64,7 @@ LadyObject *LadyBuiltInFuncCastToString::run_func(LadyObject *args) {
   if (args->get_value()->children.size() != 1) {
     return LADY_RET_ERROR;
   }
-  LadyObject *obj = args->get_value()->children[0];
+  LadyObject *obj = args->get_value()->children[0].second;
   if (obj->get_value()->get_type() == LADY_STRING) {
     return new LadyObject(*obj);
   }
