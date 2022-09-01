@@ -13,34 +13,49 @@
 
 using Lady::LadyObject;
 using Lady::LadyValue;
+using Parser::Node;
 
 namespace Executor {
-bool is_value_in_scope(const Lady::ScopeObj& scope, std::string var_name);
-
 class Executor {
  private:
-  std::stack<bool> is_jump_stack;
   std::vector<Lady::ScopeObj> scope_obj_stack;
-  LadyObject* node_runner(Parser::Node* node);
-  LadyObject* run_scope(Parser::Node* node, bool is_scope_create = true,
-                        bool is_scope_delete = true);
-  LadyObject* run_expr(Parser::Node* node);
-  LadyObject* run_logical_expr(Parser::Node* node);
-  LadyObject* run_section_expr(Parser::Node* node);
-  LadyObject* run_func(Parser::Node* node);
-  LadyObject* primary_node_to_obj(Parser::Node* node);
-  LadyObject* declaration(Parser::Node* node);
-  LadyObject* assign_var(Parser::Node* node);
-  LadyObject* get_var(Parser::Node* node);
-  LadyObject* get_variable(std::string var_name);
-  LadyObject* func_def(Parser::Node* node);
-  void set_variable(std::string var_name, LadyObject* obj);
-  void delete_top_scope_obj();
+  LadyObject* translation_unit(const Node* node);
+  LadyObject* scope_unit(const Node* node);
+  LadyObject* statement(const Node* node);
+  LadyObject* expression_statement(const Node* node);
+  LadyObject* selection_statement(const Node* node);
+  LadyObject* iteration_statement(const Node* node);
+  LadyObject* jump_statement(const Node* node);
+  LadyObject* expression(const Node* node);
+  LadyObject* external_declaration(const Node* node);
+  LadyObject* assignment_expression(const Node* node);
+  LadyObject* section_expression(const Node* node);
+  LadyObject* conditional_expression(const Node* node);
+  LadyObject* logical_or_expression(const Node* node);
+  LadyObject* logical_and_expression(const Node* node);
+  LadyObject* equality_expression(const Node* node);
+  LadyObject* relational_expression(const Node* node);
+  LadyObject* additive_expression(const Node* node);
+  LadyObject* multiplicative_expression(const Node* node);
+  LadyObject* postfix_expression(const Node* node);
+  LadyObject* call_expression(const Node* node);
+  LadyObject* primary_expression(const Node* node);
+  LadyObject* parameter_list(const Node* node);
+  LadyObject* parameter(const Node* node);
+  LadyObject* constant(const Node* node);
+  LadyObject* comment(const Node* node);
+  LadyObject* number_constant(const Node* node);
+  LadyObject* string_constant(const Node* node);
+  LadyObject* function_definition(const Node* node);
+  LadyObject* parameter_type_list(const Node* node);
+  LadyObject* parameter_type(const Node* node);
+  LadyObject* variable_declaration(const Node* node);
+  const LadyObject* get_obj_from_scope_stack(std::string identifier);
 
  public:
   Executor();
   ~Executor();
-  void run_ast(Parser::Node* ast_node);
+  LadyObject* run_ast(Node* ast_node);
 };
 };  // namespace Executor
 

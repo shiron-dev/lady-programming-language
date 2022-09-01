@@ -56,12 +56,12 @@
   | <postfix-expression> --
 
 <call-expression> ::= <primary-expression>
+  | <identifier>
   | <call-expression> [ <expression> ]
   | <call-expression> ( {<parameter-list>}? )
   | <call-expression> . <identifier>
 
-<primary-expression> ::= <identifier>
-  | <constant>
+<primary-expression> ::= <constant>
   | <comment>
   | ( <expression> )
 

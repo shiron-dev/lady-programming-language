@@ -5,7 +5,7 @@
 
 #include "command.h"
 #include "common/utility.h"
-// #include "executor/executor.h"
+#include "executor/executor.h"
 #include "file_io.h"
 #include "parser/parser.h"
 
@@ -29,12 +29,10 @@ int main(int argc, char* argv[]) {
   if (utility::has_in_map(options, Command::DISPLAY_AST)) {
     Parser::print_node(root_node);
   }
-  /*
   Executor::Executor executor;
   if (!utility::has_in_map(options, Command::NOT_EXECUTOR)) {
     executor.run_ast(root_node);
   }
-  */
   delete root_node;
 
   return 0;

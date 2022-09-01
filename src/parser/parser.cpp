@@ -10,7 +10,7 @@
 #define BOOL_FALSE_LITERAL_OP "false"
 
 namespace Parser {
-void print_node(Node* current_node, int deep) {
+void print_node(const Node* current_node, int deep) {
   std::string nest_str = "";
   for (int i = 0; i < deep; i++) {
     nest_str += "|";
@@ -424,6 +424,9 @@ Node* Parser::postfix_expression() {
 Node* Parser::call_expression() {
   // WARNING:不安
   Node* node = primary_expression();
+  if (node == nullptr) {
+    node = identifier();
+  }
   while (true) {
     if (tokenizer.consume(Tokenizer::BRACKETS_L_OP_TOKEN)) {
       Node* c_node = node;
@@ -451,11 +454,6 @@ Node* Parser::primary_expression() {
     return node;
   }
   Node* c_node = constant();
-  if (c_node != nullptr) {
-    node->children.push_back(c_node);
-    return node;
-  }
-  c_node = identifier();
   if (c_node != nullptr) {
     node->children.push_back(c_node);
     return node;

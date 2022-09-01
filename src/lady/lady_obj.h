@@ -12,6 +12,7 @@ enum LadyValueType {
   LADY_NUM,
   LADY_STRING,
   LADY_BOOL,
+  LADY_IDENTIFIER,
   LADY_EX,
   LADY_OBJ,
   LADY_LIST,
@@ -43,6 +44,8 @@ class LadyValue {
   void set_str(std::string str);
   bool get_bool() const;
   void set_bool(bool flag);
+  std::string get_identifier() const;
+  void set_identifier(std::string identifier);
   std::vector<std::pair<std::string, LadyObject*>> children;
 };
 
@@ -58,9 +61,9 @@ class LadyObject {
   explicit LadyObject(LadyObjectType type);
   LadyObject(const LadyObject& obj);
   ~LadyObject();
-  LadyObjectType get_type();
-  LadyValue* get_value();
-  LadyFuncObject* get_func();
+  LadyObjectType get_type() const;
+  LadyValue* get_value() const;
+  LadyFuncObject* get_func() const;
   void set_func(LadyFuncObject* func);
 };
 }  // namespace Lady

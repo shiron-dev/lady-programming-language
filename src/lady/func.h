@@ -22,8 +22,8 @@ class LadyFuncObject {
   explicit LadyFuncObject(const LadyFuncObject &func);
   virtual ~LadyFuncObject();
   void set_ast_node(Parser::Node *node);
-  Parser::Node *get_ast_node();
-  virtual LadyObject *run_func(LadyObject *args);
+  Parser::Node *get_ast_node() const;
+  virtual LadyObject *run_func(LadyObject *args) const;
   // 引数の表
   std::vector<std::string> arg_list;
 };

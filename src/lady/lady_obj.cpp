@@ -115,8 +115,22 @@ void LadyValue::set_bool(bool flag) {
     throw;
   }
 }
-std::string LadyValue::get_to_str() const {
+std::string LadyValue::get_identifier() const { return get_to_str(); }
+void LadyValue::set_identifier(std::string identifier) {
   if (type == LADY_STRING) {
+    delete_data_safe();
+    const char *c = identifier.c_str();
+    data_length = strlen(c);
+    data = new std::byte[data_length];
+    for (size_t i = 0; i < data_length; i++) {
+      data[i] = static_cast<std::byte>(c[i]);
+    }
+  } else {
+    throw;
+  }
+}
+std::string LadyValue::get_to_str() const {
+  if (type == LADY_STRING || type == LADY_IDENTIFIER) {
     char *c = new char[data_length + 1];
     for (size_t i = 0; i < data_length; i++) {
       c[i] = static_cast<char>(data[i]);
@@ -207,9 +221,9 @@ LadyObject::~LadyObject() {
     delete func;
   }
 }
-LadyObjectType LadyObject::get_type() { return type; }
-LadyValue *LadyObject::get_value() { return value; }
-LadyFuncObject *LadyObject::get_func() { return func; }
+LadyObjectType LadyObject::get_type() const { return type; }
+LadyValue *LadyObject::get_value() const { return value; }
+LadyFuncObject *LadyObject::get_func() const { return func; }
 void LadyObject::set_func(LadyFuncObject *func) {
   if (type == LADY_FUNC) {
     if (this->func != nullptr) {

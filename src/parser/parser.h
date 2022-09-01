@@ -10,7 +10,7 @@
 
 namespace Parser {
 
-void print_node(Node* parent_node, int deep = 0);
+void print_node(const Node* parent_node, int deep = 0);
 
 class Parser {
  private:

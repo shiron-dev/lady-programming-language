@@ -8,28 +8,27 @@
 #include <vector>
 
 #include "../func.h"
+#include "../scope_obj.h"
 
 namespace Lady {
 namespace BuiltIn {
-enum BuiltInFuncType { NONE, PRINT, INPUT, CAST_NUM, CAST_STRING };
 class LadyBuiltInFuncPrint : public LadyFuncObject {
  public:
-  LadyObject *run_func(LadyObject *args);
+  LadyObject *run_func(LadyObject *args) const;
 };
 class LadyBuiltInFuncInput : public LadyFuncObject {
  public:
-  LadyObject *run_func(LadyObject *args);
+  LadyObject *run_func(LadyObject *args) const;
 };
 class LadyBuiltInFuncCastToNum : public LadyFuncObject {
  public:
-  LadyObject *run_func(LadyObject *args);
+  LadyObject *run_func(LadyObject *args) const;
 };
 class LadyBuiltInFuncCastToString : public LadyFuncObject {
  public:
-  LadyObject *run_func(LadyObject *args);
+  LadyObject *run_func(LadyObject *args) const;
 };
-LadyFuncObject *get_lady_builtin_func(BuiltInFuncType func_type);
-BuiltInFuncType get_builtin_func_type_by_name(std::string name);
+ScopeObj get_builtin_func_scope();
 }  // namespace BuiltIn
 }  // namespace Lady
 

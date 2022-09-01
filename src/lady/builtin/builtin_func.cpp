@@ -6,7 +6,7 @@
 
 namespace Lady {
 namespace BuiltIn {
-LadyObject *LadyBuiltInFuncPrint::run_func(LadyObject *args) {
+LadyObject *LadyBuiltInFuncPrint::run_func(LadyObject *args) const {
   std::string str = "";
   for (auto obj : args->get_value()->children) {
     str += (str == "" ? "" : " ") + obj.second->get_value()->get_to_str();
@@ -15,7 +15,7 @@ LadyObject *LadyBuiltInFuncPrint::run_func(LadyObject *args) {
   LadyObject *ret = new LadyObject(LADY_NONE);
   return ret;
 }
-LadyObject *LadyBuiltInFuncInput::run_func(LadyObject *args) {
+LadyObject *LadyBuiltInFuncInput::run_func(LadyObject *args) const {
   std::string str;
   std::getline(std::cin, str);
   char *endptr;
@@ -30,11 +30,11 @@ LadyObject *LadyBuiltInFuncInput::run_func(LadyObject *args) {
   }
   return obj;
 }
-LadyObject *LadyBuiltInFuncCastToNum::run_func(LadyObject *args) {
+LadyObject *LadyBuiltInFuncCastToNum::run_func(LadyObject *args) const {
   if (args->get_value()->children.size() != 1) {
     return LADY_RET_ERROR;
   }
-  LadyObject *obj = args->get_value()->children[0];
+  LadyObject *obj = args->get_value()->children[0].second;
   if (obj->get_value()->get_type() == LADY_NUM) {
     return new LadyObject(*obj);
   }
@@ -60,7 +60,7 @@ LadyObject *LadyBuiltInFuncCastToNum::run_func(LadyObject *args) {
   delete ret;
   return LADY_RET_ERROR;
 }
-LadyObject *LadyBuiltInFuncCastToString::run_func(LadyObject *args) {
+LadyObject *LadyBuiltInFuncCastToString::run_func(LadyObject *args) const {
   if (args->get_value()->children.size() != 1) {
     return LADY_RET_ERROR;
   }
@@ -92,28 +92,23 @@ LadyObject *LadyBuiltInFuncCastToString::run_func(LadyObject *args) {
   return LADY_RET_ERROR;
 }
 
-LadyFuncObject *get_lady_builtin_func(BuiltInFuncType func_type) {
-  switch (func_type) {
-    case PRINT:
-      return new LadyBuiltInFuncPrint();
-    case INPUT:
-      return new LadyBuiltInFuncInput();
-    case CAST_NUM:
-      return new LadyBuiltInFuncCastToNum();
-    case CAST_STRING:
-      return new LadyBuiltInFuncCastToString();
-    default:
-      break;
-  }
-  return new LadyFuncObject();
+LadyObject *create_obj_from_func(LadyFuncObject *func) {
+  LadyObject *obj = new LadyObject(LADY_FUNC);
+  obj->set_func(func);
+  return obj;
 }
-BuiltInFuncType get_builtin_func_type_by_name(std::string name) {
-  if (name == "print") return PRINT;
-  if (name == "input") return INPUT;
-  if (name == "num") return CAST_NUM;
-  if (name == "string") return CAST_STRING;
+ScopeObj get_builtin_func_scope() {
+  ScopeObj scope;
+  scope.local_obj_list["print"] =
+      create_obj_from_func(new LadyBuiltInFuncPrint());
+  scope.local_obj_list["input"] =
+      create_obj_from_func(new LadyBuiltInFuncInput());
+  scope.local_obj_list["num"] =
+      create_obj_from_func(new LadyBuiltInFuncCastToNum());
+  scope.local_obj_list["str"] =
+      create_obj_from_func(new LadyBuiltInFuncCastToString());
 
-  return NONE;
+  return scope;
 }
 }  // namespace BuiltIn
 }  // namespace Lady

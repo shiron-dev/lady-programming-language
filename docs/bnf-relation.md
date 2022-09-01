@@ -25,7 +25,6 @@ expression --> primary-expression
 call-expression --> parameter-list
 call-expression --> identifier
 parameter-list --> parameter
-primary-expression --> identifier
 primary-expression --> constant
 constant --> number-constant
 constant --> string-constant
