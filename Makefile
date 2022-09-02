@@ -65,7 +65,7 @@ clean:
 #make sample
 .PHONY: sample1
 sample1: $(EXENAME)
-	./$(EXENAME)$(EXEEXT) samples/hello.lady --ast
+	./$(EXENAME)$(EXEEXT) samples/hello.lady
 .PHONY: sample2
 sample2: $(EXENAME)
 	./$(EXENAME)$(EXEEXT) samples/if.lady

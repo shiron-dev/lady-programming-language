@@ -381,8 +381,9 @@ Node* Parser::additive_expression() {
   Node* node = multiplicative_expression();
   if (tokenizer.consume(Tokenizer::ADD_OP_TOKEN) ||
       tokenizer.consume(Tokenizer::SUB_OP_TOKEN)) {
-    node = create_node_by_lr(EQUALITY_EXPRESSION, node, additive_expression());
-    node->token = tokenizer.get_last_token();
+    Tokenizer::TokenObj token = tokenizer.get_last_token();
+    node = create_node_by_lr(ADDITIVE_EXPRESSION, node, additive_expression());
+    node->token = token;
   }
   return node;
 }
@@ -391,9 +392,10 @@ Node* Parser::multiplicative_expression() {
   if (tokenizer.consume(Tokenizer::MUL_OP_TOKEN) ||
       tokenizer.consume(Tokenizer::DIV_OP_TOKEN) ||
       tokenizer.consume(Tokenizer::MOD_OP_TOKEN)) {
-    node = create_node_by_lr(EQUALITY_EXPRESSION, node,
+    Tokenizer::TokenObj token = tokenizer.get_last_token();
+    node = create_node_by_lr(MULTIPLICATIVE_EXPRESSION, node,
                              multiplicative_expression());
-    node->token = tokenizer.get_last_token();
+    node->token = token;
   }
   return node;
 }

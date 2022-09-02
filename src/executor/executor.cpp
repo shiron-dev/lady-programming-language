@@ -51,7 +51,7 @@ LadyObject* Executor::expression_statement(const Node* node) {
     return external_declaration(node->children[0]);
   }
   if (node->children[0]->type == Parser::EXPRESSION) {
-    return expression(node->children[0]);
+    return node_runner(node->children[0]->children[0]);
   }
   EXECUTOR_ERROR;
 }
@@ -67,42 +67,45 @@ LadyObject* Executor::jump_statement(const Node* node) {
   //
   EXECUTOR_ERROR;
 }
-LadyObject* Executor::expression(const Node* node) {
-  if (node->children[0]->type == Parser::ASSIGNMENT_EXPRESSION) {
-    return assignment_expression(node->children[0]);
+LadyObject* Executor::node_runner(const Node* node) {
+  if (node->type == Parser::EXPRESSION) {
+    return node_runner(node->children[0]);
   }
-  if (node->children[0]->type == Parser::SECTION_EXPRESSION) {
-    return section_expression(node->children[0]);
+  if (node->type == Parser::ASSIGNMENT_EXPRESSION) {
+    return assignment_expression(node);
   }
-  if (node->children[0]->type == Parser::CONDITIONAL_EXPRESSION) {
-    return conditional_expression(node->children[0]);
+  if (node->type == Parser::SECTION_EXPRESSION) {
+    return section_expression(node);
   }
-  if (node->children[0]->type == Parser::LOGICAL_OR_EXPRESSION) {
-    return logical_or_expression(node->children[0]);
+  if (node->type == Parser::CONDITIONAL_EXPRESSION) {
+    return conditional_expression(node);
   }
-  if (node->children[0]->type == Parser::LOGICAL_AND_EXPRESSION) {
-    return logical_and_expression(node->children[0]);
+  if (node->type == Parser::LOGICAL_OR_EXPRESSION) {
+    return logical_or_expression(node);
   }
-  if (node->children[0]->type == Parser::EQUALITY_EXPRESSION) {
-    return equality_expression(node->children[0]);
+  if (node->type == Parser::LOGICAL_AND_EXPRESSION) {
+    return logical_and_expression(node);
   }
-  if (node->children[0]->type == Parser::RELATIONAL_EXPRESSION) {
-    return relational_expression(node->children[0]);
+  if (node->type == Parser::EQUALITY_EXPRESSION) {
+    return equality_expression(node);
   }
-  if (node->children[0]->type == Parser::ADDITIVE_EXPRESSION) {
-    return additive_expression(node->children[0]);
+  if (node->type == Parser::RELATIONAL_EXPRESSION) {
+    return relational_expression(node);
   }
-  if (node->children[0]->type == Parser::MULTIPLICATIVE_EXPRESSION) {
-    return multiplicative_expression(node->children[0]);
+  if (node->type == Parser::ADDITIVE_EXPRESSION) {
+    return additive_expression(node);
   }
-  if (node->children[0]->type == Parser::POSTFIX_EXPRESSION) {
-    return postfix_expression(node->children[0]);
+  if (node->type == Parser::MULTIPLICATIVE_EXPRESSION) {
+    return multiplicative_expression(node);
   }
-  if (node->children[0]->type == Parser::CALL_EXPRESSION) {
-    return call_expression(node->children[0]);
+  if (node->type == Parser::POSTFIX_EXPRESSION) {
+    return postfix_expression(node);
   }
-  if (node->children[0]->type == Parser::PRIMARY_EXPRESSION) {
-    return primary_expression(node->children[0]);
+  if (node->type == Parser::CALL_EXPRESSION) {
+    return call_expression(node);
+  }
+  if (node->type == Parser::PRIMARY_EXPRESSION) {
+    return primary_expression(node);
   }
   EXECUTOR_ERROR;
 }
@@ -139,12 +142,52 @@ LadyObject* Executor::relational_expression(const Node* node) {
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::additive_expression(const Node* node) {
-  //
-  EXECUTOR_ERROR;
+  LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
+  LadyObject* l_obj = node_runner(node->children[0]);
+  LadyObject* r_obj = node_runner(node->children[1]);
+  if (node->token.op == "+") {
+    obj->get_value()->set_type(Lady::LADY_NUM);
+    obj->get_value()->set_num(l_obj->get_value()->get_num() +
+                              r_obj->get_value()->get_num());
+  } else if (node->token.op == "-") {
+    obj->get_value()->set_type(Lady::LADY_NUM);
+    obj->get_value()->set_num(l_obj->get_value()->get_num() -
+                              r_obj->get_value()->get_num());
+  } else {
+    delete obj;
+    delete l_obj;
+    delete r_obj;
+    EXECUTOR_ERROR;
+  }
+  delete l_obj;
+  delete r_obj;
+  return obj;
 }
 LadyObject* Executor::multiplicative_expression(const Node* node) {
-  //
-  EXECUTOR_ERROR;
+  LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
+  LadyObject* l_obj = node_runner(node->children[0]);
+  LadyObject* r_obj = node_runner(node->children[1]);
+  if (node->token.op == "*") {
+    obj->get_value()->set_type(Lady::LADY_NUM);
+    obj->get_value()->set_num(l_obj->get_value()->get_num() *
+                              r_obj->get_value()->get_num());
+  } else if (node->token.op == "/") {
+    obj->get_value()->set_type(Lady::LADY_NUM);
+    obj->get_value()->set_num(l_obj->get_value()->get_num() /
+                              r_obj->get_value()->get_num());
+  } else if (node->token.op == "%") {
+    obj->get_value()->set_type(Lady::LADY_NUM);
+    obj->get_value()->set_num(
+        fmod(l_obj->get_value()->get_num(), r_obj->get_value()->get_num()));
+  } else {
+    delete obj;
+    delete l_obj;
+    delete r_obj;
+    EXECUTOR_ERROR;
+  }
+  delete l_obj;
+  delete r_obj;
+  return obj;
 }
 LadyObject* Executor::postfix_expression(const Node* node) {
   //
@@ -168,6 +211,9 @@ LadyObject* Executor::primary_expression(const Node* node) {
   if (node->children[0]->type == Parser::CONSTANT) {
     return constant(node->children[0]);
   }
+  if (node->children[0]->type == Parser::EXPRESSION) {
+    return node_runner(node->children[0]);
+  }
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::parameter_list(const Node* node) {
@@ -187,9 +233,9 @@ LadyObject* Executor::parameter_list(const Node* node) {
 }
 LadyObject* Executor::parameter(const Node* node) {
   if (node->children[0]->type == Parser::IDENTIFIER) {
-    return expression(node->children[1]);
+    return node_runner(node->children[1]);
   }
-  return expression(node->children[0]);
+  return node_runner(node->children[0]);
 }
 LadyObject* Executor::constant(const Node* node) {
   if (node->children[0]->type == Parser::NUMBER_CONSTANT) {

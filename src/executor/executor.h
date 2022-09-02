@@ -26,7 +26,7 @@ class Executor {
   LadyObject* selection_statement(const Node* node);
   LadyObject* iteration_statement(const Node* node);
   LadyObject* jump_statement(const Node* node);
-  LadyObject* expression(const Node* node);
+  LadyObject* node_runner(const Node* node);
   LadyObject* external_declaration(const Node* node);
   LadyObject* assignment_expression(const Node* node);
   LadyObject* section_expression(const Node* node);
