@@ -23,11 +23,18 @@ LadyObject* Executor::translation_unit(const Node* node) {
     EXECUTOR_ERROR;
   }
 }
-LadyObject* Executor::scope_unit(const Node* node) {
+LadyObject* Executor::scope_unit(const Node* node, bool is_create_scope,
+                                 bool is_delete_scope) {
   LadyObject* lastObj = new LadyObject(Lady::LADY_NONE);
+  if (is_create_scope) {
+    scope_obj_stack.push_back(Lady::ScopeObj());
+  }
   for (Node* c_node : node->children) {
     delete lastObj;
     lastObj = statement(c_node);
+  }
+  if (is_delete_scope) {
+    scope_obj_stack.pop_back();
   }
   return lastObj;
 }
@@ -75,8 +82,27 @@ LadyObject* Executor::selection_statement(const Node* node) {
   return last_obj;
 }
 LadyObject* Executor::iteration_statement(const Node* node) {
-  //
-  EXECUTOR_ERROR;
+  LadyObject* last_obj = new LadyObject(Lady::LADY_NONE);
+  if (node->token.op == "while") {
+    while (node_runner(node->children[0])->get_value()->get_bool()) {
+      delete last_obj;
+      last_obj = scope_unit(node->children[1]);
+    }
+  } else if (node->token.op == "for") {
+    LadyObject* list_obj = node_runner(node->children[1]);
+    for (size_t i = 0; i < list_obj->get_value()->children.size(); i++) {
+      Lady::ScopeObj scope;
+      scope_obj_stack.push_back(scope);
+      set_obj_in_scope_stack(node->children[0]->token.op,
+                             list_obj->get_value()->children[i].second);
+      delete last_obj;
+      last_obj = scope_unit(node->children[2], false);
+    }
+  } else {
+    delete last_obj;
+    EXECUTOR_ERROR;
+  }
+  return last_obj;
 }
 LadyObject* Executor::jump_statement(const Node* node) {
   //
@@ -138,8 +164,19 @@ LadyObject* Executor::assignment_expression(const Node* node) {
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::section_expression(const Node* node) {
-  //
-  EXECUTOR_ERROR;
+  LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
+  LadyObject* l_obj = node_runner(node->children[0]);
+  LadyObject* r_obj = node_runner(node->children[1]);
+  obj->get_value()->set_type(Lady::LADY_LIST);
+  int index = 0;
+  for (double i = l_obj->get_value()->get_num();
+       i < r_obj->get_value()->get_num(); i++) {
+    LadyObject* element_obj = new LadyObject(Lady::LADY_VALUE);
+    element_obj->get_value()->set_type(Lady::LADY_NUM);
+    element_obj->get_value()->set_num(i);
+    obj->get_value()->children.push_back({std::to_string(index), element_obj});
+  }
+  return obj;
 }
 LadyObject* Executor::conditional_expression(const Node* node) {
   //

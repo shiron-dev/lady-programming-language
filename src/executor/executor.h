@@ -20,7 +20,8 @@ class Executor {
  private:
   std::vector<Lady::ScopeObj> scope_obj_stack;
   LadyObject* translation_unit(const Node* node);
-  LadyObject* scope_unit(const Node* node);
+  LadyObject* scope_unit(const Node* node, bool is_create_scope = true,
+                         bool is_delete_scope = true);
   LadyObject* statement(const Node* node);
   LadyObject* expression_statement(const Node* node);
   LadyObject* selection_statement(const Node* node);
