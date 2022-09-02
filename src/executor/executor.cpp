@@ -51,13 +51,28 @@ LadyObject* Executor::expression_statement(const Node* node) {
     return external_declaration(node->children[0]);
   }
   if (node->children[0]->type == Parser::EXPRESSION) {
-    return node_runner(node->children[0]->children[0]);
+    return node_runner(node->children[0]);
   }
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::selection_statement(const Node* node) {
-  //
-  EXECUTOR_ERROR;
+  LadyObject* flag = node_runner(node->children[0]);
+  LadyObject* last_obj;
+  if (flag->get_value()->get_bool()) {
+    last_obj = scope_unit(node->children[1]);
+  } else {
+    if (node->children.size() == 3) {
+      if (node->children[2]->type == Parser::SCOPE_UNIT) {
+        last_obj = scope_unit(node->children[2]);
+      } else {
+        last_obj = selection_statement(node->children[2]);
+      }
+    } else {
+      last_obj = new LadyObject(Lady::LADY_NONE);
+    }
+  }
+  delete flag;
+  return last_obj;
 }
 LadyObject* Executor::iteration_statement(const Node* node) {
   //
@@ -107,11 +122,16 @@ LadyObject* Executor::node_runner(const Node* node) {
   if (node->type == Parser::PRIMARY_EXPRESSION) {
     return primary_expression(node);
   }
+  if (node->type == Parser::VARIABLE_DECLARATION) {
+    return variable_declaration(node);
+  }
+  if (node->type == Parser::IDENTIFIER) {
+    return new LadyObject(*identifier(node));
+  }
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::external_declaration(const Node* node) {
-  //
-  EXECUTOR_ERROR;
+  return node_runner(node->children[0]);
 }
 LadyObject* Executor::assignment_expression(const Node* node) {
   //
@@ -134,8 +154,26 @@ LadyObject* Executor::logical_and_expression(const Node* node) {
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::equality_expression(const Node* node) {
-  //
-  EXECUTOR_ERROR;
+  LadyObject* obj = new LadyObject(Lady::LADY_VALUE);
+  LadyObject* l_obj = node_runner(node->children[0]);
+  LadyObject* r_obj = node_runner(node->children[1]);
+  if (node->token.op == "==") {
+    obj->get_value()->set_type(Lady::LADY_BOOL);
+    obj->get_value()->set_bool(l_obj->get_value()->get_to_str() ==
+                               r_obj->get_value()->get_to_str());
+  } else if (node->token.op == "!=") {
+    obj->get_value()->set_type(Lady::LADY_BOOL);
+    obj->get_value()->set_bool(l_obj->get_value()->get_to_str() !=
+                               r_obj->get_value()->get_to_str());
+  } else {
+    delete obj;
+    delete l_obj;
+    delete r_obj;
+    EXECUTOR_ERROR;
+  }
+  delete l_obj;
+  delete r_obj;
+  return obj;
 }
 LadyObject* Executor::relational_expression(const Node* node) {
   //
@@ -275,8 +313,17 @@ LadyObject* Executor::parameter_type(const Node* node) {
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::variable_declaration(const Node* node) {
-  //
-  EXECUTOR_ERROR;
+  LadyObject* obj;
+  if (node->children.size() == 2) {
+    obj = node_runner(node->children[1]);
+  } else {
+    obj = new LadyObject(Lady::LADY_VALUE);
+  }
+  set_obj_in_scope_stack(node->children[0]->token.op, obj);
+  return obj;
+}
+const LadyObject* Executor::identifier(const Node* node) {
+  return get_obj_from_scope_stack(node->token.op);
 }
 
 const LadyObject* Executor::get_obj_from_scope_stack(std::string identifier) {
@@ -286,6 +333,12 @@ const LadyObject* Executor::get_obj_from_scope_stack(std::string identifier) {
     }
   }
   EXECUTOR_ERROR;
+}
+void Executor::set_obj_in_scope_stack(std::string identifier, LadyObject* obj) {
+  if (scope_obj_stack.back().local_obj_list.count(identifier) != 0) {
+    delete scope_obj_stack.back().local_obj_list[identifier];
+  }
+  scope_obj_stack.back().local_obj_list[identifier] = new LadyObject(*obj);
 }
 
 }  // namespace Executor

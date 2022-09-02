@@ -3,4 +3,4 @@ var str = input()
 if(str == "y"):
   print("Yes!!! I'm a super lady.")
 else:
-  print("Yes!!! I'm not a real lady.")
+  print("That's right!!! I'm not a real lady.")

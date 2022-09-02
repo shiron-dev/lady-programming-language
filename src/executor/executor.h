@@ -50,7 +50,9 @@ class Executor {
   LadyObject* parameter_type_list(const Node* node);
   LadyObject* parameter_type(const Node* node);
   LadyObject* variable_declaration(const Node* node);
+  const LadyObject* identifier(const Node* node);
   const LadyObject* get_obj_from_scope_stack(std::string identifier);
+  void set_obj_in_scope_stack(std::string identifier, LadyObject* obj);
 
  public:
   Executor();

@@ -350,9 +350,11 @@ Node* Parser::equality_expression() {
   if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN) ||
       tokenizer.consume(Tokenizer::EX_OP_TOKEN)) {
     if (tokenizer.consume(Tokenizer::EQ_OP_TOKEN)) {
+      Tokenizer::TokenObj token = tokenizer.get_token_at_by_current(-1);
+      token.op += tokenizer.get_last_token().op;
       Node* c_node = equality_expression();
       node = create_node_by_lr(EQUALITY_EXPRESSION, node, c_node);
-      node->token = tokenizer.get_last_token();
+      node->token = token;
     } else {
       tokenizer.token_it_back();
     }
