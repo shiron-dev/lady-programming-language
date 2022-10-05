@@ -42,7 +42,7 @@ Node* Parser::get_parse_node() { return translation_unit(); }
 
 Node* Parser::create_node_by_lr(NodeType type, Node* left, Node* right) {
   Node* node = new Node(type);
-  node->token.code_place = Tokenizer::CodePlace();
+  node->token.code_place = utility::CodePlace();
   if (left == nullptr || right == nullptr) {
     return nullptr;
   }

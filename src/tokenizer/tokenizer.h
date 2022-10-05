@@ -6,19 +6,15 @@
 #include <utility>
 #include <vector>
 
+#include "../common/utility.h"
 #include "bnf_token.h"
 
 namespace Tokenizer {
-struct CodePlace {
-  std::string file_name = "";
-  int line_no = -1;
-  int line_str_no = 1;
-};
 struct TokenObj {
   TokenType type = EOF_TOKEN;
   std::string op;
   int indent_no;
-  CodePlace code_place;
+  utility::CodePlace code_place;
 };
 
 class Tokenizer {

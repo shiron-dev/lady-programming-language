@@ -5,6 +5,11 @@
 #include <string>
 
 namespace utility {
+struct CodePlace {
+  std::string file_name = "";
+  int line_no = -1;
+  int line_str_no = 1;
+};
 bool is_num(std::string str);
 
 template <typename T, typename U>

@@ -2,6 +2,8 @@
 
 #include <iostream>
 
+using namespace utility;
+
 namespace Tokenizer {
 Tokenizer::Tokenizer(std::string code_str, std::string file_name)
     : code_str(code_str), file_name(file_name) {
