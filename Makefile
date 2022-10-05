@@ -2,7 +2,7 @@ NAME	=	lady-programming-language
 EXENAME = lady
 LANG	=	ja_JP.utf8
 
-CXX     = g++
+CXX     = c++
 CXXFLAGS_DEBUG = -Wall -Werror -g -O0
 CXXFLAGS_RELEASE =
 CXXFLAGS = -std=c++17 $(CXXFLAGS_DEBUG)
