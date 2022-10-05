@@ -86,7 +86,7 @@
   | <parameter-type-list> , <parameter-type>
 
 <parameter-type> ::= <variable-declaration>
-  | ...
+  | <variable-declaration> ...
 
 <variable-declaration> ::= var <identifier> {= <expression>}?
 
