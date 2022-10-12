@@ -101,12 +101,19 @@ ScopeObj get_builtin_func_scope() {
   ScopeObj scope;
   scope.local_obj_list["print"] =
       create_obj_from_func(new LadyBuiltInFuncPrint());
+  scope.local_obj_list["print"]->get_func()->is_builtin = true;
+
   scope.local_obj_list["input"] =
       create_obj_from_func(new LadyBuiltInFuncInput());
+  scope.local_obj_list["input"]->get_func()->is_builtin = true;
+
   scope.local_obj_list["num"] =
       create_obj_from_func(new LadyBuiltInFuncCastToNum());
+  scope.local_obj_list["num"]->get_func()->is_builtin = true;
+
   scope.local_obj_list["str"] =
       create_obj_from_func(new LadyBuiltInFuncCastToString());
+  scope.local_obj_list["str"]->get_func()->is_builtin = true;
 
   return scope;
 }

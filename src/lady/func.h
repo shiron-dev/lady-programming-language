@@ -26,6 +26,7 @@ class LadyFuncObject {
   virtual LadyObject *run_func(LadyObject *args) const;
   // 引数の表
   std::vector<std::string> arg_list;
+  bool is_builtin = false;
 };
 }  // namespace Lady
 

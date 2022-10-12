@@ -157,9 +157,14 @@ LadyObject* Executor::node_runner(const Node* node) {
   if (node->type == Parser::IDENTIFIER) {
     return new LadyObject(*identifier(node));
   }
+
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::external_declaration(const Node* node) {
+  if (node->children[0]->type == Parser::FUNCTION_DEFINITION) {
+    return function_definition(node->children[0]);
+  }
+
   return node_runner(node->children[0]);
 }
 LadyObject* Executor::assignment_expression(const Node* node) {
@@ -173,7 +178,7 @@ LadyObject* Executor::section_expression(const Node* node) {
   obj->get_value()->set_type(Lady::LADY_LIST);
   int index = 0;
   for (double i = l_obj->get_value()->get_num();
-       i < r_obj->get_value()->get_num(); i++) {
+       i <= r_obj->get_value()->get_num(); i++) {
     LadyObject* element_obj = new LadyObject(Lady::LADY_VALUE);
     element_obj->get_value()->set_type(Lady::LADY_NUM);
     element_obj->get_value()->set_num(i);
@@ -272,6 +277,7 @@ LadyObject* Executor::postfix_expression(const Node* node) {
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::call_expression(const Node* node) {
+  // トラッカー
   tracer.in_scope(
       ScopeTracer(node->children[0]->token.op, node->token.code_place));
   if (node->children[1]->type == Parser::PARAMETER_LIST) {
@@ -282,7 +288,24 @@ LadyObject* Executor::call_expression(const Node* node) {
       throw_error(Error("Cannnot run " + node->children[0]->token.op,
                         node->token.code_place, tracer));
     }
-    LadyObject* ret = func_obj->get_func()->run_func(args_obj);
+    LadyObject* ret = nullptr;
+    if (func_obj->get_func()->is_builtin) {
+      ret = func_obj->get_func()->run_func(args_obj);
+    } else {
+      // 引数
+      Lady::ScopeObj scope = Lady::ScopeObj();
+      int i = 0;
+      for (auto obj : args_obj->get_value()->children) {
+        if (obj.first == std::to_string(i)) {
+          set_obj_in_scope_stack(func_obj->get_func()->arg_list[i], obj.second);
+        } else {
+          set_obj_in_scope_stack(obj.first, obj.second);
+        }
+        i++;
+      }
+      // 実行
+      ret = scope_unit(func_obj->get_func()->get_ast_node(), false);
+    }
 
     tracer.out_scope();
 
@@ -347,8 +370,20 @@ LadyObject* Executor::string_constant(const Node* node) {
   return obj;
 }
 LadyObject* Executor::function_definition(const Node* node) {
-  //
-  EXECUTOR_ERROR;
+  LadyObject* func = new LadyObject(Lady::LADY_FUNC);
+  // astセット
+  func->get_func()->set_ast_node(node->children[2]);
+  // 引数セット
+  std::vector<std::string> arg_list;
+  for (Node* c_node : node->children[1]->children) {
+    // parameter-type -> variable-declaration -> identifier
+    arg_list.push_back(c_node->children[0]->children[0]->token.op);
+  }
+  func->get_func()->arg_list = arg_list;
+
+  set_obj_in_scope_stack(node->children[0]->token.op, func);
+
+  return new LadyObject(*func);
 }
 LadyObject* Executor::parameter_type_list(const Node* node) {
   //
