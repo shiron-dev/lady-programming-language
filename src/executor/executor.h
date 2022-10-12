@@ -10,6 +10,7 @@
 #include "../lady/lady_obj.h"
 #include "../lady/scope_obj.h"
 #include "../parser/parser_obj.h"
+#include "tracer.h"
 
 using Lady::LadyObject;
 using Lady::LadyValue;
@@ -19,6 +20,8 @@ namespace Executor {
 class Executor {
  private:
   std::vector<Lady::ScopeObj> scope_obj_stack;
+  Tracer tracer;
+
   LadyObject* translation_unit(const Node* node);
   LadyObject* scope_unit(const Node* node, bool is_create_scope = true,
                          bool is_delete_scope = true);

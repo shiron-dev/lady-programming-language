@@ -9,6 +9,9 @@ struct CodePlace {
   std::string file_name = "";
   int line_no = -1;
   int line_str_no = 1;
+  CodePlace() {}
+  CodePlace(std::string file_name, int line_no, int line_str_no)
+      : file_name(file_name), line_no(line_no), line_str_no(line_str_no) {}
 };
 bool is_num(std::string str);
 

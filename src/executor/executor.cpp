@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "../error.h"
 #include "../lady/builtin/builtin_func.h"
 
 #define BOOL_TRUE_LITERAL_OP "true"
@@ -18,6 +19,8 @@ LadyObject* Executor::run_ast(Node* ast_node) {
 }
 LadyObject* Executor::translation_unit(const Node* node) {
   if (node->children.size() == 1) {
+    tracer.in_scope(
+        ScopeTracer(node->token.code_place.file_name, node->token.code_place));
     return scope_unit(node->children[0]);
   } else {
     EXECUTOR_ERROR;
@@ -269,14 +272,20 @@ LadyObject* Executor::postfix_expression(const Node* node) {
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::call_expression(const Node* node) {
+  tracer.in_scope(
+      ScopeTracer(node->children[0]->token.op, node->token.code_place));
   if (node->children[1]->type == Parser::PARAMETER_LIST) {
     LadyObject* args_obj = parameter_list(node->children[1]);
     const LadyObject* func_obj =
         get_obj_from_scope_stack(node->children[0]->token.op);
     if (func_obj->get_type() != Lady::LADY_FUNC) {
-      EXECUTOR_ERROR;
+      throw_error(Error("Cannnot run " + node->children[0]->token.op,
+                        node->token.code_place, tracer));
     }
     LadyObject* ret = func_obj->get_func()->run_func(args_obj);
+
+    tracer.out_scope();
+
     delete args_obj;
     return ret;
   }
