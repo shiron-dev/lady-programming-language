@@ -23,6 +23,8 @@ LadyObject* Executor::translation_unit(const Node* node) {
         ScopeTracer(node->token.code_place.file_name, node->token.code_place));
     return scope_unit(node->children[0]);
   } else {
+    throw_error(
+        Error("Translation unit has not tree", node->token.code_place, tracer));
     EXECUTOR_ERROR;
   }
 }
@@ -54,6 +56,7 @@ LadyObject* Executor::statement(const Node* node) {
   if (node->children[0]->type == Parser::EXPRESSION_STATEMENT) {
     return expression_statement(node->children[0]);
   }
+  throw_error(Error("Unknown statement", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::expression_statement(const Node* node) {
@@ -63,6 +66,9 @@ LadyObject* Executor::expression_statement(const Node* node) {
   if (node->children[0]->type == Parser::EXPRESSION) {
     return node_runner(node->children[0]);
   }
+
+  throw_error(
+      Error("Unknown expression statement ", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::selection_statement(const Node* node) {
@@ -103,12 +109,15 @@ LadyObject* Executor::iteration_statement(const Node* node) {
     }
   } else {
     delete last_obj;
+    throw_error(Error("Unknown iteration " + node->token.op,
+                      node->token.code_place, tracer));
     EXECUTOR_ERROR;
   }
   return last_obj;
 }
 LadyObject* Executor::jump_statement(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::node_runner(const Node* node) {
@@ -158,6 +167,7 @@ LadyObject* Executor::node_runner(const Node* node) {
     return new LadyObject(*identifier(node));
   }
 
+  throw_error(Error("Can not run node", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::external_declaration(const Node* node) {
@@ -169,6 +179,7 @@ LadyObject* Executor::external_declaration(const Node* node) {
 }
 LadyObject* Executor::assignment_expression(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::section_expression(const Node* node) {
@@ -188,14 +199,17 @@ LadyObject* Executor::section_expression(const Node* node) {
 }
 LadyObject* Executor::conditional_expression(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::logical_or_expression(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::logical_and_expression(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::equality_expression(const Node* node) {
@@ -214,6 +228,8 @@ LadyObject* Executor::equality_expression(const Node* node) {
     delete obj;
     delete l_obj;
     delete r_obj;
+    throw_error(Error("Unknown equality " + node->token.op,
+                      node->token.code_place, tracer));
     EXECUTOR_ERROR;
   }
   delete l_obj;
@@ -222,6 +238,7 @@ LadyObject* Executor::equality_expression(const Node* node) {
 }
 LadyObject* Executor::relational_expression(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::additive_expression(const Node* node) {
@@ -240,6 +257,8 @@ LadyObject* Executor::additive_expression(const Node* node) {
     delete obj;
     delete l_obj;
     delete r_obj;
+    throw_error(Error("Unknown additive " + node->token.op,
+                      node->token.code_place, tracer));
     EXECUTOR_ERROR;
   }
   delete l_obj;
@@ -266,6 +285,8 @@ LadyObject* Executor::multiplicative_expression(const Node* node) {
     delete obj;
     delete l_obj;
     delete r_obj;
+    throw_error(Error("Unknown multiplicative " + node->token.op,
+                      node->token.code_place, tracer));
     EXECUTOR_ERROR;
   }
   delete l_obj;
@@ -274,6 +295,7 @@ LadyObject* Executor::multiplicative_expression(const Node* node) {
 }
 LadyObject* Executor::postfix_expression(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::call_expression(const Node* node) {
@@ -287,6 +309,7 @@ LadyObject* Executor::call_expression(const Node* node) {
     if (func_obj->get_type() != Lady::LADY_FUNC) {
       throw_error(Error("Cannnot run " + node->children[0]->token.op,
                         node->token.code_place, tracer));
+      EXECUTOR_ERROR;
     }
     LadyObject* ret = nullptr;
     if (func_obj->get_func()->is_builtin) {
@@ -312,6 +335,7 @@ LadyObject* Executor::call_expression(const Node* node) {
     delete args_obj;
     return ret;
   }
+  throw_error(Error("Call error", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::primary_expression(const Node* node) {
@@ -321,6 +345,8 @@ LadyObject* Executor::primary_expression(const Node* node) {
   if (node->children[0]->type == Parser::EXPRESSION) {
     return node_runner(node->children[0]);
   }
+
+  throw_error(Error("Can not exec primary", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::parameter_list(const Node* node) {
@@ -351,10 +377,13 @@ LadyObject* Executor::constant(const Node* node) {
   if (node->children[0]->type == Parser::STRING_CONSTANT) {
     return string_constant(node->children[0]);
   }
+
+  throw_error(Error("Can not exec constant", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::comment(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::number_constant(const Node* node) {
@@ -387,10 +416,12 @@ LadyObject* Executor::function_definition(const Node* node) {
 }
 LadyObject* Executor::parameter_type_list(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::parameter_type(const Node* node) {
   //
+  throw_error(Error("Unimplemented", node->token.code_place, tracer));
   EXECUTOR_ERROR;
 }
 LadyObject* Executor::variable_declaration(const Node* node) {
@@ -413,6 +444,7 @@ const LadyObject* Executor::get_obj_from_scope_stack(std::string identifier) {
       return scope_obj_stack[i].local_obj_list[identifier];
     }
   }
+  throw_error(Error("Unknown identifier " + identifier, tracer));
   EXECUTOR_ERROR;
 }
 void Executor::set_obj_in_scope_stack(std::string identifier, LadyObject* obj) {

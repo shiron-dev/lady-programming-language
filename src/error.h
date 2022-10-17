@@ -16,6 +16,7 @@ class Error {
   Error(std::string msg, utility::CodePlace code_place);
   Error(std::string msg, utility::CodePlace code_place,
         Executor::Tracer tracer);
+  Error(std::string msg, Executor::Tracer tracer);
 };
 
 void throw_error(const Error& error);
